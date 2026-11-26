@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
+import ErroCampo from "../componentes/ErroCampo.jsx";
 import Mensagem from "../componentes/Mensagem.jsx";
 import { useSessao } from "../hooks/useSessao.js";
 import { useTitulo } from "../hooks/useTitulo.js";
 import { Link } from "../roteador.jsx";
+import { atributosDeErro, semErro, validarFormulario } from "../validacao.js";
 
 const VAZIO = { senhaAtual: "", novaSenha: "", confirmarNovaSenha: "" };
 
@@ -12,15 +14,39 @@ export default function Senha() {
   useTitulo("Alterar senha");
   useSessao(); // sem login, vai para /entrar
   const [campos, setCampos] = useState(VAZIO);
-  const [mensagem, setMensagem] = useState(null);
+  const [erros, setErros] = useState({}); // erros de preenchimento, por campo
+  const [mensagem, setMensagem] = useState(null); // resposta do servidor
 
   function alterar(evento) {
-    setCampos({ ...campos, [evento.target.name]: evento.target.value });
+    const { name, value } = evento.target;
+    setCampos({ ...campos, [name]: value });
+    setErros((atuais) => semErro(atuais, name));
   }
 
   async function salvar(evento) {
     evento.preventDefault();
     setMensagem(null);
+
+    const formulario = evento.currentTarget;
+    const encontrados = validarFormulario(formulario);
+    if (!encontrados.novaSenha) {
+      if (new TextEncoder().encode(campos.novaSenha).length > 72) {
+        encontrados.novaSenha = "A nova senha é muito longa. Use menos caracteres.";
+      } else if (campos.novaSenha && campos.novaSenha === campos.senhaAtual) {
+        encontrados.novaSenha = "A nova senha não pode ser igual à senha atual.";
+      }
+    }
+    if (!encontrados.confirmarNovaSenha && campos.confirmarNovaSenha !== campos.novaSenha) {
+      encontrados.confirmarNovaSenha = "As senhas não coincidem.";
+    }
+
+    if (Object.keys(encontrados).length > 0) {
+      setErros(encontrados);
+      [...formulario.elements].find((campo) => encontrados[campo.name])?.focus();
+      return;
+    }
+    setErros({});
+
     try {
       const { ok, status, dados } = await requisitar("/admin/senha", { metodo: "POST", corpo: campos });
       if (status === 401) return;
@@ -38,10 +64,19 @@ export default function Senha() {
   return (
     <>
       <Cabecalho area="admin" />
-      <form id="formulario_senha" onSubmit={salvar}>
+      <form id="formulario_senha" noValidate onSubmit={salvar}>
         <label>
           Senha atual
-          <input type="password" name="senhaAtual" required autoComplete="current-password" value={campos.senhaAtual} onChange={alterar} />
+          <input
+            type="password"
+            name="senhaAtual"
+            required
+            autoComplete="current-password"
+            value={campos.senhaAtual}
+            onChange={alterar}
+            {...atributosDeErro(erros, "senhaAtual")}
+          />
+          <ErroCampo id="erro_senhaAtual" mensagem={erros.senhaAtual} />
         </label>
         <label>
           Nova senha
@@ -54,7 +89,9 @@ export default function Senha() {
             autoComplete="new-password"
             value={campos.novaSenha}
             onChange={alterar}
+            {...atributosDeErro(erros, "novaSenha")}
           />
+          <ErroCampo id="erro_novaSenha" mensagem={erros.novaSenha} />
         </label>
         <label>
           Confirmar nova senha
@@ -65,7 +102,9 @@ export default function Senha() {
             autoComplete="new-password"
             value={campos.confirmarNovaSenha}
             onChange={alterar}
+            {...atributosDeErro(erros, "confirmarNovaSenha")}
           />
+          <ErroCampo id="erro_confirmarNovaSenha" mensagem={erros.confirmarNovaSenha} />
         </label>
         <button type="submit">Salvar nova senha</button>
       </form>

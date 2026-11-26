@@ -35,6 +35,14 @@ export function validarFormulario(formulario) {
   return erros;
 }
 
+// Atributos de acessibilidade de um campo: com erro, ele fica marcado como
+// inválido e ligado à mensagem (id "erro_<nome>"). Use com {...atributosDeErro(erros, "nome")}.
+export function atributosDeErro(erros, nome) {
+  return erros[nome]
+    ? { "aria-invalid": true, "aria-describedby": `erro_${nome}` }
+    : {};
+}
+
 // Tira o erro de um campo, quando a pessoa começa a corrigir.
 export function semErro(erros, nome) {
   if (!erros[nome]) return erros;

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
-import Mensagem from "../componentes/Mensagem.jsx";
 import Confirmacao from "../componentes/Confirmacao.jsx";
+import ErroCampo from "../componentes/ErroCampo.jsx";
+import Mensagem from "../componentes/Mensagem.jsx";
 import { useTitulo } from "../hooks/useTitulo.js";
 import { Link } from "../roteador.jsx";
+import { atributosDeErro, semErro, validarFormulario } from "../validacao.js";
 
 const NOVA_CONTA = { nome: "", email: "", papel: "bolsista" };
 
@@ -16,7 +18,10 @@ export default function Contas() {
     texto: "Carregando...",
   });
   const [formulario, setFormulario] = useState(NOVA_CONTA);
+  const [erros, setErros] = useState({}); // erros de preenchimento do formulário de nova conta
   const [senhaCriada, setSenhaCriada] = useState(null); // { nome, senha }
+  const [acao, setAcao] = useState(null); // { tipo: "desativar" | "redefinir", conta }
+  const [processando, setProcessando] = useState(false);
 
   const carregar = useCallback(async () => {
     try {
@@ -58,6 +63,20 @@ export default function Contas() {
     evento.preventDefault();
     setMensagem(null);
     setSenhaCriada(null);
+
+    const campos = evento.currentTarget;
+    const encontrados = validarFormulario(campos);
+    // Um nome só com espaços passa no "required", mas o servidor recusa.
+    if (!encontrados.nome && !formulario.nome.trim()) {
+      encontrados.nome = "Preencha este campo.";
+    }
+    if (Object.keys(encontrados).length > 0) {
+      setErros(encontrados);
+      [...campos.elements].find((campo) => encontrados[campo.name])?.focus();
+      return;
+    }
+    setErros({});
+
     const nome = formulario.nome.trim();
     try {
       const { ok, status, dados } = await requisitar("/admin/contas", {
@@ -79,9 +98,6 @@ export default function Contas() {
       erroDeConexao(e);
     }
   }
-
-  const [acao, setAcao] = useState(null);
-  const [processando, setProcessando] = useState(false);
 
   async function desativar(conta) {
     try {
@@ -135,7 +151,9 @@ export default function Contas() {
   }
 
   function alterar(evento) {
-    setFormulario({ ...formulario, [evento.target.name]: evento.target.value });
+    const { name, value } = evento.target;
+    setFormulario({ ...formulario, [name]: value });
+    setErros((atuais) => semErro(atuais, name));
   }
 
   return (
@@ -149,7 +167,7 @@ export default function Contas() {
       {contas && (
         <section id="area_contas">
           <h2>Nova conta</h2>
-          <form id="formulario_conta" onSubmit={criar}>
+          <form id="formulario_conta" noValidate onSubmit={criar}>
             <label>
               Nome *
               <input
@@ -159,7 +177,9 @@ export default function Contas() {
                 maxLength={100}
                 value={formulario.nome}
                 onChange={alterar}
+                {...atributosDeErro(erros, "nome")}
               />
+              <ErroCampo id="erro_nome" mensagem={erros.nome} />
             </label>
             <label>
               E-mail *
@@ -170,7 +190,9 @@ export default function Contas() {
                 maxLength={255}
                 value={formulario.email}
                 onChange={alterar}
+                {...atributosDeErro(erros, "email")}
               />
+              <ErroCampo id="erro_email" mensagem={erros.email} />
             </label>
             <label>
               Papel *
@@ -179,10 +201,12 @@ export default function Contas() {
                 required
                 value={formulario.papel}
                 onChange={alterar}
+                {...atributosDeErro(erros, "papel")}
               >
                 <option value="bolsista">Bolsista</option>
                 <option value="professor">Professor</option>
               </select>
+              <ErroCampo id="erro_papel" mensagem={erros.papel} />
             </label>
             <button type="submit">Criar conta</button>
           </form>
@@ -244,6 +268,7 @@ export default function Contas() {
           </table>
         </section>
       )}
+
       <Confirmacao
         aberta={acao !== null}
         titulo={

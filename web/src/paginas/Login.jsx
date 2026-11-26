@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
+import ErroCampo from "../componentes/ErroCampo.jsx";
 import { useTitulo } from "../hooks/useTitulo.js";
 import { navegar } from "../roteador.jsx";
+import { atributosDeErro, semErro, validarFormulario } from "../validacao.js";
 
 export default function Login() {
   useTitulo("Login");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [erro, setErro] = useState("");
+  const [erro, setErro] = useState(""); // erro vindo do servidor
+  const [erros, setErros] = useState({}); // erros de preenchimento, por campo
   const [enviando, setEnviando] = useState(false);
 
-  // Quem já está logado vai direto para o painel.
   useEffect(() => {
     fetch("/admin/eu")
       .then((resposta) => {
@@ -23,6 +25,16 @@ export default function Login() {
   async function entrar(evento) {
     evento.preventDefault();
     setErro("");
+
+    const formulario = evento.currentTarget;
+    const encontrados = validarFormulario(formulario);
+    if (Object.keys(encontrados).length > 0) {
+      setErros(encontrados);
+      [...formulario.elements].find((campo) => encontrados[campo.name])?.focus();
+      return;
+    }
+    setErros({});
+
     setEnviando(true);
     try {
       const { ok, dados } = await requisitar("/login", { metodo: "POST", corpo: { email, senha } });
@@ -42,10 +54,22 @@ export default function Login() {
     <>
       <Cabecalho />
       <h1>Login</h1>
-      <form id="formulario-login" method="POST" action="/login" onSubmit={entrar}>
+      <form id="formulario-login" method="POST" action="/login" noValidate onSubmit={entrar}>
         <label>
           E-mail
-          <input type="email" name="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input
+            type="email"
+            name="email"
+            required
+            autoComplete="username"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setErros((atuais) => semErro(atuais, "email"));
+            }}
+            {...atributosDeErro(erros, "email")}
+          />
+          <ErroCampo id="erro_email" mensagem={erros.email} />
         </label>
         <label>
           Senha
@@ -55,8 +79,13 @@ export default function Login() {
             required
             autoComplete="current-password"
             value={senha}
-            onChange={(e) => setSenha(e.target.value)}
+            onChange={(e) => {
+              setSenha(e.target.value);
+              setErros((atuais) => semErro(atuais, "senha"));
+            }}
+            {...atributosDeErro(erros, "senha")}
           />
+          <ErroCampo id="erro_senha" mensagem={erros.senha} />
         </label>
         <button type="submit" disabled={enviando}>
           {enviando ? "Entrando..." : "Entrar"}
