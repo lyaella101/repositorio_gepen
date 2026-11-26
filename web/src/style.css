@@ -235,6 +235,34 @@ textarea:focus {
   border-color: var(--cor-borda-foco);
 }
 
+/* Campo com erro (Campo · Erro) */
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--cor-texto-erro);
+}
+
+/* Mensagem de erro embaixo do campo */
+.erro-campo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--cor-texto-erro);
+}
+
+.erro-campo::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: url("/img/icones/alerta.svg") center / contain no-repeat;
+  mask: url("/img/icones/alerta.svg") center / contain no-repeat;
+}
+
 fieldset {
   margin: 0;
   padding: 0;
