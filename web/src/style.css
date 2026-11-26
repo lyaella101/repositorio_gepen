@@ -76,6 +76,19 @@
   display: none !important;
 }
 
+/* Texto só para leitores de tela (rótulos dos campos da barra de busca) */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 html {
   background: var(--cor-fundo-pagina);
   overflow-x: clip; /* o cabeçalho ocupa a largura toda da janela */
@@ -397,11 +410,14 @@ a[href="/painel/nova"]:hover,
   text-decoration: underline;
 }
 
+/* ---------- Mensagens e avisos ---------- */
 #error_message,
 #aviso_sessao {
   font-size: 14px;
   line-height: 20px;
 }
+
+/* Aviso de retorno (Aviso · Sucesso / Aviso · Erro), do componente Mensagem */
 .aviso {
   display: flex;
   align-items: center;
@@ -442,6 +458,7 @@ a[href="/painel/nova"]:hover,
   background-image: url("/img/icones/alerta.svg");
 }
 
+/* Mensagens vazias não ocupam espaço */
 #mensagem:empty,
 #error_message:empty,
 #aviso_sessao:empty,
@@ -473,35 +490,10 @@ a[href="/painel/nova"]:hover,
   border-radius: var(--raio-lg);
 }
 
-#botao_filtros {
-  flex: 1;
-  justify-content: space-between;
-  height: auto;
-  min-width: 0;
-  padding: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-#botao_filtros::after {
-  content: "";
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  background-color: currentColor;
-  -webkit-mask: url("/img/icones/seta-baixo.svg") center / contain no-repeat;
-  mask: url("/img/icones/seta-baixo.svg") center / contain no-repeat;
-  transition: transform 0.2s;
-}
-
-#botao_filtros[aria-expanded="true"]::after {
-  transform: rotate(180deg);
-}
-
+/* =========================================================
+   CABEÇALHO (todas as páginas)
+   Público: link "Entrar". Área administrativa: Alterar senha e Sair.
+   ========================================================= */
 .cabecalho {
   display: flex;
   align-items: center;
@@ -590,7 +582,9 @@ body:has(#formulario_senha) .cabecalho {
   outline-offset: 2px;
 }
 
-/* LOGIN (/entrar) e ALTERAR SENHA (/senha)*/
+/* =========================================================
+   LOGIN (/entrar) e ALTERAR SENHA (/senha)
+   ========================================================= */
 body:has(#formulario-login) h1 {
   font-size: 24px;
   text-align: center;
@@ -619,42 +613,91 @@ body:has(#formulario_senha) #root > a {
    CATÁLOGO (/)
    ========================================================= */
 
-/* Busca */
-body:has(#lista_cards) #root > label:has(#busca) {
-  max-width: 440px;
-  margin-bottom: var(--espaco-6);
+/* Barra de busca e filtros: busca, categoria e o botão "mais filtros"
+   numa linha; as tags aparecem embaixo quando há uma categoria escolhida;
+   tipo, nível e idioma ficam no painel que o botão abre. */
+body:has(#lista_cards) #filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  margin-bottom: var(--espaco-4);
 }
 
-/* Contagem (Corpo/M secundário) */
-#contagem {
-  margin: 0 0 var(--espaco-4);
+.barra-filtros {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: center;
+}
+
+/* A busca estica; min-width: 0 deixa ela encolher em telas estreitas */
+.barra-filtros .campo-busca {
+  flex: 1;
+  min-width: 0;
+}
+
+.barra-filtros .campo-categoria {
+  flex: 0 0 240px;
+}
+
+/* Botão "mais filtros": só o ícone; o nome fica no aria-label */
+#botao_filtros {
+  position: relative;
+  flex: none;
+  width: 48px;
+  padding: 0;
+}
+
+#botao_filtros::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: url("/img/icones/filtro.svg") center / contain no-repeat;
+  mask: url("/img/icones/filtro.svg") center / contain no-repeat;
+}
+
+#botao_filtros[aria-expanded="true"] {
+  background: var(--cor-fundo-sutil);
+}
+
+/* Número de filtros escondidos ativos, no canto do botão */
+#botao_filtros .contador {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--espaco-1);
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--cor-texto-sobre-marca);
+  background: var(--cor-fundo-marca);
+  border-radius: var(--raio-total);
+}
+
+/* Painel que o botão abre: tipo, nível, idioma e "Limpar filtros" */
+#mais_filtros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto;
+  gap: var(--espaco-3) var(--espaco-4);
+  align-items: end;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+/* Resumo dos filtros escolhidos e contagem (Corpo/S e Corpo/M secundários) */
+#resumo_filtros {
+  margin: 0 0 var(--espaco-1);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
   color: var(--cor-texto-secundario);
 }
 
-/* Painel de filtros */
-body:has(#lista_cards) #filtros {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--espaco-5) var(--espaco-6);
-  align-items: end;
-  padding: var(--espaco-6) var(--espaco-8);
-  margin-bottom: var(--espaco-6);
-}
-
-body:has(#lista_cards) #filtros h2,
-body:has(#lista_cards) #filtros fieldset {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-
-/* Ordem visual: 4 listas lado a lado, depois tags, depois "Limpar" */
-body:has(#lista_cards) #filtros fieldset {
-  order: 1;
-}
-
-body:has(#lista_cards) #filtros #limpar_filtros {
-  order: 2;
-  justify-self: start;
+#contagem {
+  margin: 0 0 var(--espaco-4);
+  color: var(--cor-texto-secundario);
 }
 
 /* Grade de cards */
@@ -686,7 +729,9 @@ body:has(#lista_cards) #filtros #limpar_filtros {
   box-shadow: 6px 6px 0 var(--cor-borda-padrao);
 }
 
-/* Etiquetas do card: tipo e nível */
+/* Etiquetas do card: tipo e nível, em pílulas coloridas.
+   As cores vêm das variáveis --etiqueta-fundo e --etiqueta-texto,
+   definidas logo abaixo para cada tipo e nível. */
 #lista_cards .card-etiquetas {
   display: flex;
   flex-wrap: wrap;
@@ -716,6 +761,8 @@ body:has(#lista_cards) #filtros #limpar_filtros {
   mask: url("/img/icones/nivel.svg") center / contain no-repeat;
 }
 
+/* Cores dos tipos, agrupados pela forma de estudar.
+   Tipos fora destes grupos (como "Outro") ficam no cinza neutro. */
 #lista_cards [data-tipo="Livro"],
 #lista_cards [data-tipo="Apostila"],
 #lista_cards [data-tipo="Artigo"] {
@@ -742,7 +789,8 @@ body:has(#lista_cards) #filtros #limpar_filtros {
   --etiqueta-texto: #0f5650;
 }
 
-/* Níveis: do mais fácil (N5, verde) ao mais difícil (N1, vermelho) */
+/* Níveis: do mais fácil (N5, verde) ao mais difícil (N1, vermelho).
+   "Todos os Níveis" fica no cinza neutro. */
 #lista_cards [data-nivel="N5"] {
   --etiqueta-fundo: #dff3e2;
   --etiqueta-texto: #1d5b2c;
@@ -799,8 +847,7 @@ body:has(#lista_cards) #filtros #limpar_filtros {
   box-shadow: none;
 }
 
-/* Categoria, com ícone */
-/* Categoria: bloco com fundo da marca e ícone */
+/* Categoria: discreta, com ícone de camadas */
 #lista_cards .card-categoria {
   display: inline-flex;
   align-self: flex-start;
@@ -823,7 +870,7 @@ body:has(#lista_cards) #filtros #limpar_filtros {
   mask: url("/img/icones/camadas.svg") center / contain no-repeat;
 }
 
-/* Tags */
+/* Tags: chips leves, sem borda, com "#" */
 #lista_cards .card-tags {
   display: flex;
   flex-wrap: wrap;
@@ -1210,8 +1257,7 @@ a[href="/painel/nova"]::before,
 #detalhes_link::before,
 #error-message::before,
 #tabela_cards td:last-child a::before,
-#tabela_cards td:last-child button::before,
-body:has(#lista_cards) #filtros h2::before {
+#tabela_cards td:last-child button::before {
   content: "";
   flex-shrink: 0;
   width: 20px;
@@ -1274,16 +1320,6 @@ select {
   padding-right: 44px;
   background: var(--cor-fundo-superficie) url("/img/icones/seta-baixo.svg")
     no-repeat right 16px center / 20px;
-}
-
-/* Título "Filtros" do catálogo */
-body:has(#lista_cards) #filtros h2 {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-2);
-}
-body:has(#lista_cards) #filtros h2::before {
-  --icone: url("/img/icones/filtro.svg");
 }
 
 /* Card: "Abrir material" com ícone de link externo */
@@ -1378,10 +1414,6 @@ body:has(#lista_cards) #filtros h2::before {
    TELAS PEQUENAS (abaixo de 1024px / 640px)
    ========================================================= */
 @media (max-width: 1023px) {
-  body:has(#lista_cards) #filtros {
-    grid-template-columns: 1fr 1fr;
-  }
-
   #formulario_conta {
     grid-template-columns: 1fr 1fr;
   }
@@ -1412,10 +1444,37 @@ body:has(#lista_cards) #filtros h2::before {
   }
 
   #formulario_card,
-  #formulario_conta,
-  body:has(#lista_cards) #filtros {
+  #formulario_conta {
     grid-template-columns: 1fr;
     padding: var(--espaco-5);
+  }
+
+  /* Catálogo: a busca ocupa a linha toda; categoria e botão ficam embaixo */
+  .barra-filtros {
+    flex-wrap: wrap;
+  }
+
+  .barra-filtros .campo-busca {
+    flex-basis: 100%;
+  }
+
+  .barra-filtros .campo-categoria {
+    flex: 1;
+  }
+
+  #mais_filtros {
+    grid-template-columns: 1fr;
+  }
+
+  /* Tags numa linha só, rolando para o lado */
+  .filtro-tags #filtro_tags {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--espaco-1);
+  }
+
+  .filtro-tags #filtro_tags label {
+    flex: none;
   }
 
   #formulario_card > label:has(select) {

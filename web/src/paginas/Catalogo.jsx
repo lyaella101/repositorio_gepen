@@ -86,13 +86,14 @@ export default function Catalogo() {
     cards && visiveis.length > 0
       ? `${visiveis.length} ${visiveis.length === 1 ? "recomendação" : "recomendações"} (Mais recentes)`
       : "";
-  const filtrosAtivos =
-    [
-      filtros.tipoId,
-      filtros.categoriaId,
-      filtros.nivelId,
-      filtros.idioma,
-    ].filter(Boolean).length + filtros.tags.length;
+
+  // Quantos dos filtros escondidos no painel estão ativos.
+  // Categoria e tags ficam sempre à vista, então não entram na conta.
+  const filtrosEscondidosAtivos = [
+    filtros.tipoId,
+    filtros.nivelId,
+    filtros.idioma,
+  ].filter(Boolean).length;
 
   // Resumo dos filtros escolhidos, na ordem:
   // material > categoria > nível > idioma > tags. Os que estão em "Todos" ficam de fora.
@@ -114,33 +115,68 @@ export default function Catalogo() {
       <h1>Repositório de recomendações</h1>
       <p>Materiais de língua e cultura japonesa indicados pela GEPEN</p>
 
-      <label>
-        Buscar por título ou descrição
-        <input
-          type="search"
-          id="busca"
-          placeholder="Partículas"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-        />
-      </label>
+      <form id="filtros" role="search" onSubmit={(e) => e.preventDefault()}>
+        <div className="barra-filtros">
+          <label className="campo-busca">
+            <span className="visualmente-oculto">
+              Buscar por título ou descrição
+            </span>
+            <input
+              type="search"
+              id="busca"
+              placeholder="Buscar por título ou descrição"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+            />
+          </label>
 
-      <p id="contagem">{contagem}</p>
+          <label className="campo-categoria">
+            <span className="visualmente-oculto">Categoria</span>
+            <select
+              name="categoriaId"
+              id="filtro_categoria"
+              value={filtros.categoriaId}
+              onChange={alterarFiltro}
+            >
+              <option value="">Todas as categorias</option>
+              <Opcoes itens={categorias} />
+            </select>
+          </label>
 
-      <form id="filtros" onSubmit={(e) => e.preventDefault()}>
-        <h2>
           <button
             type="button"
             id="botao_filtros"
             aria-expanded={filtrosAbertos}
+            aria-controls="mais_filtros"
+            aria-label={
+              filtrosEscondidosAtivos > 0
+                ? `Mais filtros (${filtrosEscondidosAtivos} ativos)`
+                : "Mais filtros"
+            }
             onClick={() => setFiltrosAbertos((aberto) => !aberto)}
           >
-            Filtros{filtrosAtivos > 0 && ` (${filtrosAtivos})`}
+            {filtrosEscondidosAtivos > 0 && (
+              <span className="contador">{filtrosEscondidosAtivos}</span>
+            )}
           </button>
-        </h2>
+        </div>
+
+        {filtros.categoriaId && (
+          <fieldset className="filtro-tags">
+            <legend className="visualmente-oculto">Tags</legend>
+            <ListaTags
+              id="filtro_tags"
+              {...tagsDaCategoria}
+              marcadas={filtros.tags}
+              aoMudar={(tags) => setFiltros((atual) => ({ ...atual, tags }))}
+              semCategoria={false}
+              avisoSemCategoria=""
+            />
+          </fieldset>
+        )}
 
         {filtrosAbertos && (
-          <>
+          <div id="mais_filtros">
             <label>
               Tipo de material
               <select
@@ -153,31 +189,6 @@ export default function Catalogo() {
                 <Opcoes itens={tipos} />
               </select>
             </label>
-
-            <label>
-              Categoria
-              <select
-                name="categoriaId"
-                id="filtro_categoria"
-                value={filtros.categoriaId}
-                onChange={alterarFiltro}
-              >
-                <option value="">Todas</option>
-                <Opcoes itens={categorias} />
-              </select>
-            </label>
-
-            <fieldset>
-              <legend>Tags</legend>
-              <ListaTags
-                id="filtro_tags"
-                {...tagsDaCategoria}
-                marcadas={filtros.tags}
-                aoMudar={(tags) => setFiltros((atual) => ({ ...atual, tags }))}
-                semCategoria={!filtros.categoriaId}
-                avisoSemCategoria="Escolha uma categoria para ver as tags dela."
-              />
-            </fieldset>
 
             <label>
               Nível de aprendizado
@@ -209,11 +220,13 @@ export default function Catalogo() {
             <button type="button" id="limpar_filtros" onClick={limpar}>
               Limpar filtros
             </button>
-          </>
+          </div>
         )}
       </form>
 
       {resumoFiltros && <p id="resumo_filtros">{resumoFiltros}</p>}
+
+      <p id="contagem">{contagem}</p>
 
       <div id="lista_cards">{lista}</div>
 
