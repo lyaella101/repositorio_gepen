@@ -1,8 +1,32 @@
 import { requisitar } from "../api.js";
-import { Link, navegar } from "../roteador.jsx";
+import { useSessao } from "../hooks/useSessao.js";
+import { Link, navegar, useLocalizacao } from "../roteador.jsx";
 
-// Cabeçalho do Figma. Público: "Entrar". Área administrativa: Alterar senha e Sair.
+// Cabeçalho do Figma.
+// Público: "Entrar". Área administrativa: navegação entre as telas, Alterar senha e Sair.
 export default function Cabecalho({ area = "publica" }) {
+  return (
+    <header className="cabecalho">
+      <Link className="cabecalho-marca" to="/">
+        <span className="cabecalho-logo" aria-hidden="true"></span>
+        Repositório GEPEN
+      </Link>
+
+      {area === "admin" ? (
+        <NavegacaoAdmin />
+      ) : (
+        <nav className="cabecalho-acoes" aria-label="Conta">
+          <Link to="/entrar">Entrar</Link>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+function NavegacaoAdmin() {
+  const { usuario } = useSessao();
+  const { caminho } = useLocalizacao();
+
   async function sair(evento) {
     evento.preventDefault();
     try {
@@ -12,24 +36,33 @@ export default function Cabecalho({ area = "publica" }) {
     }
   }
 
+  // Marca o link da tela atual. O "Painel" também vale para /painel/nova e /painel/editar/...
+  function atual(destino) {
+    const naTela =
+      caminho === destino ||
+      (destino === "/painel" && caminho.startsWith("/painel/"));
+    return naTela ? "page" : undefined;
+  }
+
   return (
-    <header className="cabecalho">
-      <Link className="cabecalho-marca" to="/">
-        <span className="cabecalho-logo" aria-hidden="true"></span>
-        Repositório GEPEN
+    <nav className="cabecalho-acoes" aria-label="Área administrativa">
+      <Link to="/painel" aria-current={atual("/painel")}>
+        Painel
       </Link>
-      <nav className="cabecalho-acoes" aria-label="Conta">
-        {area === "admin" ? (
-          <>
-            <Link to="/senha">Alterar senha</Link>
-            <form method="POST" action="/logout" onSubmit={sair}>
-              <button type="submit">Sair</button>
-            </form>
-          </>
-        ) : (
-          <Link to="/entrar">Entrar</Link>
-        )}
-      </nav>
-    </header>
+      {usuario?.papel === "professor" && (
+        <Link to="/contas" aria-current={atual("/contas")}>
+          Contas
+        </Link>
+      )}
+      <Link to="/" className="cabecalho-catalogo">
+        Ver catálogo
+      </Link>
+      <Link to="/senha" aria-current={atual("/senha")}>
+        Alterar senha
+      </Link>
+      <form method="POST" action="/logout" onSubmit={sair}>
+        <button type="submit">Sair</button>
+      </form>
+    </nav>
   );
 }

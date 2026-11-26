@@ -1278,6 +1278,20 @@ a[href="/painel/nova"]::before,
 .cabecalho-acoes a[href="/senha"]::before {
   --icone: url("/img/icones/chave.svg");
 }
+.cabecalho-acoes a[href="/painel"]::before {
+  --icone: url("/img/icones/camadas.svg");
+}
+.cabecalho-acoes a[href="/contas"]::before {
+  --icone: url("/img/icones/usuario.svg");
+}
+.cabecalho-acoes .cabecalho-catalogo::before {
+  --icone: url("/img/icones/globo.svg");
+}
+
+/* Tela atual destacada no cabeçalho */
+.cabecalho-acoes a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.15);
+}
 .cabecalho .cabecalho-acoes button::before {
   --icone: url("/img/icones/sair.svg");
 }
@@ -1401,6 +1415,7 @@ select {
   width: 40px;
   min-width: 40px;
   padding: 0;
+  gap: 0;
   font-size: 0;
 }
 #tabela_cards td:last-child a::before {
@@ -1436,6 +1451,14 @@ select {
 
   /* Em tela estreita, o nome do repositório some e fica só o logo */
   .cabecalho-marca {
+    font-size: 0;
+  }
+
+  /* No celular, a navegação administrativa mostra só os ícones.
+     O texto continua no HTML, para leitores de tela. */
+  .cabecalho-acoes[aria-label="Área administrativa"] a,
+  .cabecalho .cabecalho-acoes[aria-label="Área administrativa"] button {
+    gap: 0;
     font-size: 0;
   }
 

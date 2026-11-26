@@ -146,16 +146,10 @@ export default function Painel() {
 
       {usuario && (
         <main id="conteudo">
-          <h1>Área administrativa</h1>
-          <p>Olá, {usuario.nome}</p>
-
-          {usuario.papel === "professor" && (
-            <Link to="/contas">Gerenciar contas</Link>
-          )}
-          <Link to="/">Ir para o catálogo</Link>
-
           <h1>Painel administrativo</h1>
-          <p>Gerencie as recomendações deste repositório</p>
+          <p>
+            Olá, {usuario.nome}. Gerencie as recomendações deste repositório.
+          </p>
 
           <Link to="/painel/nova">Criar recomendação</Link>
 
