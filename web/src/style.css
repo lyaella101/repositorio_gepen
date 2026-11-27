@@ -1074,22 +1074,14 @@ form[action="/logout"] {
   margin-bottom: var(--espaco-4);
 }
 
-/* Barra de filtros do painel */
+/* Barra de filtros do painel: mesmo formato do catálogo
+   (.barra-filtros, #botao_filtros e #mais_filtros, na seção CATÁLOGO) */
 body:has(#tabela_cards) #filtros {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--espaco-4);
+  flex-direction: column;
+  gap: var(--espaco-3);
   margin: var(--espaco-6) 0;
-  padding: var(--espaco-5) var(--espaco-6);
-}
-
-body:has(#tabela_cards) #filtros label {
-  flex: 1 1 160px;
-}
-
-body:has(#tabela_cards) #filtros label:has(#busca) {
-  flex: 2 1 320px;
+  padding: var(--espaco-4);
 }
 
 /* =========================================================
@@ -1541,6 +1533,77 @@ select {
   table {
     display: block;
     overflow-x: auto;
+  }
+
+  /* Painel: cada recomendação vira um cartão, para Editar e Excluir
+     ficarem sempre visíveis (sem rolar a tabela para o lado).
+     Título e ações na primeira linha; classificação, tags e data embaixo. */
+  table:has(#tabela_cards) {
+    overflow: visible;
+  }
+
+  table:has(#tabela_cards) thead {
+    display: none;
+  }
+
+  #tabela_cards {
+    display: block;
+  }
+
+  #tabela_cards tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--espaco-1) var(--espaco-3);
+    padding: var(--espaco-4);
+    border-bottom: 1px solid var(--cor-borda-padrao);
+  }
+
+  #tabela_cards tr:last-child {
+    border-bottom: none;
+  }
+
+  #tabela_cards td {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 0;
+    border: none;
+  }
+
+  #tabela_cards td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: var(--espaco-1);
+  }
+
+  /* Linha de aviso ("Carregando...", "Nenhuma recomendação..."), que tem uma célula só */
+  #tabela_cards td:only-child {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+  }
+
+  #tabela_cards td:last-child:not(:only-child) {
+    display: flex;
+    gap: var(--espaco-2);
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  #tabela_cards td:nth-child(3):not(:empty)::before {
+    content: "Tags: ";
+    font-weight: 700;
+  }
+
+  #tabela_cards td:nth-child(4) {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  #tabela_cards td:nth-child(4)::before {
+    content: "Publicada em ";
   }
 
   #detalhes {

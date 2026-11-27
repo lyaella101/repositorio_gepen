@@ -30,6 +30,7 @@ export default function Painel() {
   const { tipos, categorias, niveis, erro: erroOpcoes } = useOpcoes();
   const [cards, setCards] = useState(null);
   const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [mensagem, setMensagem] = useState(null);
 
   useEffect(() => {
@@ -107,6 +108,13 @@ export default function Painel() {
     }
   }
 
+  // Filtros que ficam no painel "mais filtros" (tipo, nível e idioma)
+  const filtrosEscondidosAtivos = [
+    filtros.tipoId,
+    filtros.nivelId,
+    filtros.idioma,
+  ].filter(Boolean).length;
+
   let linhas;
   if (!cards) linhas = <LinhaUnica texto="Carregando..." />;
   else if (encontrados.length === 0)
@@ -155,82 +163,109 @@ export default function Painel() {
 
           <Mensagem mensagem={mensagem} />
 
-          <form id="filtros" onSubmit={(e) => e.preventDefault()}>
-            <label>
-              Buscar pelo título ou descrição
-              <input
-                type="search"
-                id="busca"
-                name="busca"
-                placeholder="Ex.: kanji"
-                value={filtros.busca}
-                onChange={alterarFiltro}
-              />
-            </label>
+          {/* Mesmo formato do catálogo: busca, categoria e o botão "mais filtros"
+              numa linha; tipo, nível e idioma ficam no painel que o botão abre. */}
+          <form id="filtros" role="search" onSubmit={(e) => e.preventDefault()}>
+            <div className="barra-filtros">
+              <label className="campo-busca">
+                <span className="visualmente-oculto">
+                  Buscar pelo título ou descrição
+                </span>
+                <input
+                  type="search"
+                  id="busca"
+                  name="busca"
+                  placeholder="Buscar por título ou descrição"
+                  value={filtros.busca}
+                  onChange={alterarFiltro}
+                />
+              </label>
 
-            <label>
-              Tipo
-              <select
-                id="filtro_tipo"
-                name="tipoId"
-                value={filtros.tipoId}
-                onChange={alterarFiltro}
+              <label className="campo-categoria">
+                <span className="visualmente-oculto">Categoria</span>
+                <select
+                  id="filtro_categoria"
+                  name="categoriaId"
+                  value={filtros.categoriaId}
+                  onChange={alterarFiltro}
+                >
+                  <option value="">Todas as categorias</option>
+                  <Opcoes itens={categorias} />
+                </select>
+              </label>
+
+              <button
+                type="button"
+                id="botao_filtros"
+                aria-expanded={filtrosAbertos}
+                aria-controls="mais_filtros"
+                aria-label={
+                  filtrosEscondidosAtivos > 0
+                    ? `Mais filtros (${filtrosEscondidosAtivos} ativos)`
+                    : "Mais filtros"
+                }
+                onClick={() => setFiltrosAbertos((aberto) => !aberto)}
               >
-                <option value="">Todos</option>
-                <Opcoes itens={tipos} />
-              </select>
-            </label>
+                {filtrosEscondidosAtivos > 0 && (
+                  <span className="contador">{filtrosEscondidosAtivos}</span>
+                )}
+              </button>
+            </div>
 
-            <label>
-              Categoria
-              <select
-                id="filtro_categoria"
-                name="categoriaId"
-                value={filtros.categoriaId}
-                onChange={alterarFiltro}
-              >
-                <option value="">Todas</option>
-                <Opcoes itens={categorias} />
-              </select>
-            </label>
+            {filtrosAbertos && (
+              <div id="mais_filtros">
+                <label>
+                  Tipo de material
+                  <select
+                    id="filtro_tipo"
+                    name="tipoId"
+                    value={filtros.tipoId}
+                    onChange={alterarFiltro}
+                  >
+                    <option value="">Todos</option>
+                    <Opcoes itens={tipos} />
+                  </select>
+                </label>
 
-            <label>
-              Nível
-              <select
-                id="filtro_nivel"
-                name="nivelId"
-                value={filtros.nivelId}
-                onChange={alterarFiltro}
-              >
-                <option value="">Todos</option>
-                <Opcoes itens={niveis} />
-              </select>
-            </label>
+                <label>
+                  Nível de aprendizado
+                  <select
+                    id="filtro_nivel"
+                    name="nivelId"
+                    value={filtros.nivelId}
+                    onChange={alterarFiltro}
+                  >
+                    <option value="">Todos</option>
+                    <Opcoes itens={niveis} />
+                  </select>
+                </label>
 
-            <label>
-              Idioma
-              <select
-                id="filtro_idioma"
-                name="idioma"
-                value={filtros.idioma}
-                onChange={alterarFiltro}
-              >
-                <option value="">Todos</option>
-                {IDIOMAS.map((idioma) => (
-                  <option key={idioma} value={idioma}>
-                    {idioma}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <label>
+                  Idioma do material
+                  <select
+                    id="filtro_idioma"
+                    name="idioma"
+                    value={filtros.idioma}
+                    onChange={alterarFiltro}
+                  >
+                    <option value="">Todos</option>
+                    {IDIOMAS.map((idioma) => (
+                      <option key={idioma} value={idioma}>
+                        {idioma}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-            <button
-              type="button"
-              id="limpar_filtros"
-              onClick={() => setFiltros(FILTROS_VAZIOS)}
-            >
-              Limpar
-            </button>
+                <button
+                  type="button"
+                  id="limpar_filtros"
+                  onClick={() => setFiltros(FILTROS_VAZIOS)}
+                >
+                  Limpar filtros
+                </button>
+              </div>
+            )}
           </form>
 
           <table>
