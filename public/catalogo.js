@@ -35,7 +35,7 @@ function mostrarCards(cards) {
   }
 
   const palavra = cards.length === 1 ? "recomendação" : "recomendações";
-  contagem.textContent = `${cards.length} ${palavra} (Mais recentes)`;
+  contagem.textContent = `${cards.length} ${palavra} - mais recentes primeiro`;
 
   for (const card of cards) {
     listaCards.appendChild(criarCard(card));
@@ -46,28 +46,46 @@ function criarCard(card) {
   const bloco = document.createElement("article");
   bloco.addEventListener("click", () => abrirDetalhes(card));
 
+  const etiquetas = document.createElement("div");
+  etiquetas.className = "etiquetas";
+  for (const [texto, classe] of [[card.tipo, "tipo"], [card.nivel, "nivel"]]) {
+    const etiqueta = document.createElement("span");
+    etiqueta.className = classe;
+    etiqueta.textContent = texto;
+    etiquetas.appendChild(etiqueta);
+  }
+  bloco.appendChild(etiquetas);
   const titulo = document.createElement("h2");
   const botaoTitulo = document.createElement("button");
   botaoTitulo.type = "button";
   botaoTitulo.textContent = card.titulo;
   titulo.appendChild(botaoTitulo);
   bloco.appendChild(titulo);
-
-  const classificacao = document.createElement("p");
-  classificacao.textContent = `${card.tipo} · ${card.categoria} · ${card.nivel}`;
-  bloco.appendChild(classificacao);
-
-  const paragrafoTags = document.createElement("p");
-  paragrafoTags.textContent = `Tags: ${card.tags.map((tag) => tag.nome).join(", ")}`;
-  bloco.appendChild(paragrafoTags);
-
+  const categoria = document.createElement("p");
+  categoria.className = "categoria";
+  categoria.textContent = card.categoria;
+  bloco.appendChild(categoria);
+  const tags = document.createElement("div");
+  tags.className = "etiquetas tags";
+  for (const tag of card.tags) {
+    const item = document.createElement("span");
+    item.textContent = tag.nome;
+    tags.appendChild(item);
+  }
+  bloco.appendChild(tags);
+  const rodape = document.createElement("div");
+  rodape.className = "rodape-card";
+  const data = document.createElement("time");
+  data.textContent = new Date(card.data_envio).toLocaleDateString("pt-BR");
+  rodape.appendChild(data);
   const linkMaterial = document.createElement("a");
   linkMaterial.href = card.url;
-  linkMaterial.textContent = "Abrir material";
+  linkMaterial.textContent = "Acessar ↗";
   linkMaterial.target = "_blank";
   linkMaterial.rel = "noopener noreferrer";
   linkMaterial.addEventListener("click", (event) => event.stopPropagation());
-  bloco.appendChild(linkMaterial);
+  rodape.appendChild(linkMaterial);
+  bloco.appendChild(rodape);
 
   return bloco;
 }
@@ -194,3 +212,8 @@ async function iniciar() {
 }
 
 iniciar();
+
+const modalFiltros = document.getElementById("modal_filtros");
+document.getElementById("abrir_filtros").addEventListener("click", () => modalFiltros.showModal());
+document.getElementById("fechar_filtros").addEventListener("click", () => modalFiltros.close());
+filtros.addEventListener("submit", event => event.preventDefault());

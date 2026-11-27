@@ -2,19 +2,17 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/catalogo.css" />
     <title>Repositório de recomendações da GEPEN</title>
   </head>
   <body>
-    <h1>Repositório de recomendações</h1>
-    <p>Materiais de língua e cultura japonesa indicados pela GEPEN</p>
-
-    <label>
-      Buscar por título ou descrição
-      <input type="search" id="busca" placeholder="Partículas" />
-    </label>
-
-    <p id="contagem"></p>
-
+    <header class="cabecalho"><nav><a class="marca" href="/">Repositório GEPEN</a><a href="/admin.html">Entrar</a></nav></header>
+    <main class="container">
+      <div class="topo"><div><h1>Catálogo de recomendações</h1><p>Materiais de língua e cultura japonesa indicados pelo GEPEN.</p></div>
+      <input type="search" id="busca" aria-label="Buscar por título ou descrição" placeholder="Buscar por título ou descrição" /></div>
+      <div class="barra"><button type="button" id="abrir_filtros">☷ Filtros</button><p id="contagem" aria-live="polite"></p></div>
+      <dialog id="modal_filtros">
     <form id="filtros">
       <h2>Filtros</h2>
 
@@ -56,10 +54,13 @@
       </label>
 
       <button type="button" id="limpar_filtros">Limpar filtros</button>
+      <button type="button" id="fechar_filtros">Ver resultados</button>
     </form>
+    </dialog>
 
     <div id="lista_cards">Carregando...</div>
 
+    </main>
     <dialog id="detalhes">
       <button type="button" id="fechar_detalhes" aria-label="Fechar">✕</button>
 
@@ -82,10 +83,6 @@
         >Abrir material</a
       >
     </dialog>
-
-    <footer>
-      <a href="/admin.html">Acesso da equipe</a>
-    </footer>
 
     <script src="/catalogo.js"></script>
   </body>

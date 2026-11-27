@@ -1,0 +1,385 @@
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap');
+
+:root {
+    --vermelho: #a12227;
+    --fundo: #fdf7eb;
+    --tinta: #2d0c0e;
+    --suave: #704943;
+    --branco: #fff;
+    --borda: 2px solid var(--tinta);
+    --sombra: 4px 4px 0 var(--tinta)
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--tinta);
+    font-family: 'Zen Maru Gothic', sans-serif;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit
+}
+
+a {
+    color: var(--vermelho);
+    text-decoration: none
+}
+
+a:hover {
+    text-decoration: underline
+}
+
+button {
+    cursor: pointer
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #a12227;
+    outline-offset: 4px
+}
+
+.cabecalho {
+    background: var(--vermelho);
+    border-bottom: 3px solid var(--tinta);
+    color: white
+}
+
+.cabecalho nav {
+    max-width: 1200px;
+    margin: auto;
+    min-height: 53px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+}
+
+.cabecalho a {
+    color: white;
+    font-weight: 650
+}
+
+.marca {
+    font-size: 18px
+}
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto 64px
+}
+
+.topo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px
+}
+
+h1 {
+    font-size: 34px;
+    line-height: 1.15;
+    font-weight: 900;
+    letter-spacing: -.7px;
+    margin: 0 0 4px
+}
+
+.topo p {
+    margin: 0;
+    color: var(--suave);
+    font-size: 17px
+}
+
+#busca {
+    width: 440px;
+    max-width: 100%;
+    height: 48px;
+    background: white;
+    border: var(--borda);
+    border-radius: 12px;
+    box-shadow: 2px 2px 0 var(--tinta);
+    padding: 0 16px
+}
+
+#busca::placeholder {
+    color: var(--suave)
+}
+
+.barra {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px
+}
+
+.barra p {
+    margin: 0;
+    color: var(--suave);
+    font-size: 15px
+}
+
+button:not(article button) {
+    background: white;
+    border: var(--borda);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 650;
+    box-shadow: 3px 3px 0 var(--tinta)
+}
+
+button:not(article button):hover {
+    background: #fff0d2
+}
+
+#lista_cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px
+}
+
+article {
+    display: flex;
+    flex-direction: column;
+    min-height: 230px;
+    padding: 16px;
+    background: white;
+    border: var(--borda);
+    border-radius: 12px;
+    box-shadow: var(--sombra);
+    cursor: pointer;
+    overflow-wrap: anywhere
+}
+
+article:hover {
+    background: #fffdf9
+}
+
+article h2 {
+    font-size: 17px;
+    line-height: 1.4;
+    margin: 10px 0 6px
+}
+
+article h2 button {
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    font: inherit;
+    font-weight: 750
+}
+
+.etiquetas {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+.etiquetas span {
+    border: 1.5px solid var(--tinta);
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px
+}
+
+.tipo {
+    background: #fff0d2;
+    color: #744400
+}
+
+.nivel {
+    background: #dce8fa;
+    color: #a12227
+}
+
+.tags span {
+    background: #eee;
+    color: var(--suave)
+}
+
+.categoria {
+    font-size: 13px;
+    color: var(--suave);
+    margin: 0 0 6px
+}
+
+.rodape-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 20px;
+    font-size: 13px;
+    font-weight: 650
+}
+
+.rodape-card time {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--suave)
+}
+
+dialog {
+    color: var(--tinta);
+    background: white;
+    border: var(--borda);
+    border-radius: 16px;
+    box-shadow: var(--sombra);
+    padding: 32px;
+    width: min(720px, calc(100% - 32px));
+    max-height: 90vh;
+    overflow: auto
+}
+
+dialog::backdrop {
+    background: #2d0c0e80
+}
+
+#modal_filtros {
+    width: min(640px, calc(100% - 32px))
+}
+
+#filtros {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px
+}
+
+#filtros h2,
+#filtros fieldset {
+    grid-column: 1/-1;
+    margin: 0
+}
+
+#filtros label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+#filtros select {
+    width: 100%;
+    padding: 10px;
+    border: var(--borda);
+    border-radius: 8px;
+    background: white
+}
+
+fieldset {
+    border: 1px solid var(--suave);
+    border-radius: 8px
+}
+
+#filtro_tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px
+}
+
+#filtro_tags label {
+    flex-direction: row
+}
+
+#fechar_filtros,
+#detalhes_link {
+    background: var(--vermelho);
+    color: white
+}
+
+#fechar_detalhes {
+    float: right
+}
+
+#detalhes_area_observacoes {
+    background: var(--fundo);
+    padding: 16px;
+    border-radius: 8px
+}
+
+#detalhes_link {
+    display: inline-block;
+    padding: 12px 18px;
+    border-radius: 8px
+}
+
+[hidden] {
+    display: none !important
+}
+
+@media(max-width:1248px) {
+
+    .container,
+    .cabecalho nav {
+        margin-left: 24px;
+        margin-right: 24px
+    }
+}
+
+@media(max-width:1023px) {
+    #lista_cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .topo {
+        align-items: stretch;
+        flex-direction: column
+    }
+
+    #busca {
+        width: 100%
+    }
+}
+
+@media(max-width:560px) {
+    .container {
+        margin: 24px 16px
+    }
+
+    .cabecalho nav {
+        margin: 0 16px
+    }
+
+    h1 {
+        font-size: 27px
+    }
+
+    #lista_cards,
+    #filtros {
+        grid-template-columns: 1fr
+    }
+
+    .barra {
+        align-items: center
+    }
+
+    .barra p {
+        font-size: 13px
+    }
+
+    dialog {
+        padding: 20px
+    }
+}
+
+h1, h2, h3 {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-weight: 400;
+}
+
+button, input, select, textarea {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 500;
+}
