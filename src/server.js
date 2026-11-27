@@ -12,7 +12,7 @@ import contasRouter from "./routes/contas.js";
 const app = express();
 
 // PUBLICAÇÃO: descomentar quando o site estiver na hospedagem (ver README).
-// app.set("trust proxy", 1);
+app.set("trust proxy", 1);
 
 app.use(express.static("public"));
 app.use(express.json());
@@ -28,7 +28,7 @@ app.use(
     cookie: {
       httpOnly: true,
       sameSite: "lax",
-      secure: false, // PUBLICAÇÃO: true (exige https)
+      secure: process.env.NODE_ENV === "production",
       maxAge: 1000 * 60 * 60 * 8,
     },
   }),
@@ -42,7 +42,11 @@ app.use(opcoesRouter);
 app.use(cardsRouter);
 app.use(contasRouter);
 
-const PORTA = process.env.PORT || 3000;
-app.listen(PORTA, () => {
-  console.log(`Rodando em http://localhost:${PORTA}`);
-});
+if (!process.env.VERCEL) {
+  const PORTA = process.env.PORT || 3000;
+  app.listen(PORTA, () => {
+    console.log(`Rodando em http://localhost:${PORTA}`);
+  });
+}
+
+export default app;
