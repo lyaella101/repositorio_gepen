@@ -16,7 +16,9 @@ const app = express();
 // Produção (`npm run build` e depois `npm start`) entrega o React já pronto,
 // da pasta dist/. Em desenvolvimento (`npm run dev`), o Vite cuida disso.
 const producao =
-  process.env.NODE_ENV === "production" || process.argv.includes("--producao");
+  process.env.NODE_ENV === "production" ||
+  process.env.VERCEL === "1" ||
+  process.argv.includes("--producao");
 const pastaDist = path.resolve("dist");
 
 if (producao) {
@@ -28,7 +30,7 @@ if (producao) {
 }
 
 // PUBLICAÇÃO: descomentar quando o site estiver na hospedagem (ver README).
-// app.set("trust proxy", 1);
+app.set("trust proxy", 1);
 
 app.use(express.json());
 
@@ -43,7 +45,7 @@ app.use(
     cookie: {
       httpOnly: true,
       sameSite: "lax",
-      secure: false, // PUBLICAÇÃO: true (exige https)
+      secure: process.env.VERCEL === "1",
       maxAge: 1000 * 60 * 60 * 8,
     },
   }),
@@ -77,7 +79,12 @@ if (producao) {
   app.use(vite.middlewares);
 }
 
-const PORTA = process.env.PORT || 3000;
-app.listen(PORTA, () => {
-  console.log(`Rodando em http://localhost:${PORTA}`);
-});
+if (!process.env.VERCEL) {
+  const PORTA = process.env.PORT || 3000;
+
+  app.listen(PORTA, () => {
+    console.log(`Rodando em http://localhost:${PORTA}`);
+  });
+}
+
+export default app;
