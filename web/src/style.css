@@ -1610,3 +1610,9 @@ select {
     padding: var(--espaco-6) var(--espaco-5);
   }
 }
+
+.link-recuperacao {
+  display: inline-block;
+  margin-right: 24px;
+  margin-bottom: 12px;
+}

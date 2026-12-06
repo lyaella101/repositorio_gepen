@@ -2,6 +2,7 @@ import express from "express";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { pool } from "../db.js";
+import { enviarEmail } from "../utils/email.js";
 
 const router = express.Router();
 
@@ -19,7 +20,7 @@ async function verificarGerenciamento(
   }
 
   const resultado = await pool.query(
-    "SELECT papel, ativo FROM administrador WHERE id = $1",
+    "SELECT nome, email, papel, ativo FROM administrador WHERE id = $1",
     [alvoId],
   );
   const conta = resultado.rows[0];
@@ -88,11 +89,43 @@ router.post("/admin/contas", async (req, res) => {
       [nome.trim(), email.trim(), hash, papel],
     );
 
-    res.status(201).json({
-      message: "Novo administrador cadastrado com sucesso",
-      id: resultado.rows[0].id,
-      senhaProvisoria,
-    });
+    let emailEnviado = false;
+
+try {
+  await enviarEmail({
+    destinatario: email.trim(),
+    assunto: "Bem-vindo ao GEPEN!",
+    texto: `
+Olá, ${nome.trim()}!
+
+Sua conta no GEPEN foi criada com sucesso.
+
+E-mail: ${email.trim()}
+Senha provisória: ${senhaProvisoria}
+Papel: ${papel}
+
+Acesse: ${process.env.APP_URL}
+
+Por segurança, altere sua senha após o primeiro acesso.
+
+Equipe GEPEN
+    `,
+  });
+
+  emailEnviado = true;
+} catch (erroEmail) {
+  console.error("Erro ao enviar e-mail:", erroEmail.message);
+}
+
+res.status(201).json({
+  message: emailEnviado
+    ? "Administrador cadastrado e e-mail enviado com sucesso"
+    : "Administrador cadastrado, mas não foi possível enviar o e-mail",
+  id: resultado.rows[0].id,
+  senhaProvisoria,
+  emailEnviado,
+});
+
   } catch (error) {
     if (error.code === "23505") {
       return res
@@ -176,10 +209,44 @@ router.patch("/admin/contas/:id/redefinir_senha", async (req, res) => {
       [String(contaId)],
     );
 
-    res.json({
-      message: "Senha redefinida. Entregue a senha provisória à pessoa.",
-      senhaProvisoria,
-    });
+let emailEnviado = false;
+
+try {
+  await enviarEmail({
+    destinatario: verificacao.conta.email,
+    assunto: "Redefinição de senha - GEPEN",
+    texto: `
+Olá, ${verificacao.conta.nome}!
+
+Sua senha de acesso ao GEPEN foi redefinida
+por um administrador responsável.
+
+Nova senha provisória: ${senhaProvisoria}
+
+Acesse: ${process.env.APP_URL}
+
+Por segurança, altere sua senha após o login.
+
+Caso não reconheça essa alteração, entre em
+contato com o professor responsável.
+
+Equipe GEPEN
+    `,
+  });
+
+  emailEnviado = true;
+} catch (erroEmail) {
+  console.error("Erro ao enviar e-mail:", erroEmail.message);
+}
+
+res.json({
+  message: emailEnviado
+    ? "Senha redefinida e e-mail enviado com sucesso"
+    : "Senha redefinida, mas não foi possível enviar o e-mail. Entregue a senha provisória à pessoa.",
+  senhaProvisoria,
+  emailEnviado,
+});
+
   } catch (error) {
     console.error("Erro ao redefinir senha:", error);
     res.status(500).json({ error: "Erro ao redefinir senha" });

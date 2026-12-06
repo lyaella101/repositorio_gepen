@@ -3,7 +3,7 @@ import { requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
 import ErroCampo from "../componentes/ErroCampo.jsx";
 import { useTitulo } from "../hooks/useTitulo.js";
-import { navegar } from "../roteador.jsx";
+import { navegar, Link } from "../roteador.jsx";
 import { atributosDeErro, semErro, validarFormulario } from "../validacao.js";
 
 export default function Login() {
@@ -19,7 +19,7 @@ export default function Login() {
       .then((resposta) => {
         if (resposta.ok) navegar("/painel", { substituir: true });
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   async function entrar(evento) {
@@ -90,6 +90,9 @@ export default function Login() {
         <button type="submit" disabled={enviando}>
           {enviando ? "Entrando..." : "Entrar"}
         </button>
+        <Link to="/esqueci-senha">
+          Esqueci minha senha
+        </Link>
       </form>
       <p id="error-message" aria-live="polite">
         {erro}
