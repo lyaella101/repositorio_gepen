@@ -35,7 +35,8 @@ Projeto desenvolvido para a disciplina Engenharia de Software.
 - Contador de reportes abertos no menu e indicador no painel; ao salvar a
   edição de uma recomendação com reportes abertos, o sistema pergunta se o
   problema foi resolvido
-- Verificação de todos os links pelo comando `npm run verificar-links`
+- Verificação de todos os links toda semana no site publicado (Cron Job da
+  Vercel) e, a qualquer momento, pelo comando `npm run verificar-links`
 
 ## Tecnologias
 
@@ -160,8 +161,9 @@ src/                   servidor (Express)
   server.js            configuração do servidor (ponto de partida)
   db.js                conexão com o banco
   middlewares/         requireAuth (está logado?) e requireProfessor (é professor?)
-  routes/              rotas: auth, opcoes, cards, contas e reportes
-  utils/               validação e verificação de links (verificarLink.js)
+  routes/              rotas: auth, opcoes, cards, contas, reportes e cron
+  utils/               validação e verificação de links (verificarLink.js
+                       testa um link; verificarTodosLinks.js testa todos)
 web/                   front-end (React)
   index.html           página única onde o React é montado
   public/              arquivos copiados como estão: img/, manifest e sw.js
@@ -300,9 +302,12 @@ O PWA só funciona em `localhost` ou em HTTPS.
 
 - Quando alguém reporta o link, o servidor testa o link antes de responder
   (até 8 segundos) e mostra o resultado na tela Reportes
-- `npm run verificar-links` testa todos os links e cria um reporte automático
-  para cada link quebrado (sem repetir enquanto houver um aberto). Para rodar
-  toda semana, use o Agendador de Tarefas do Windows ou o cron
+- Toda segunda-feira, entre 6h e 7h (horário de Brasília), a Vercel testa
+  todos os links e cria um reporte automático para cada link quebrado (sem
+  repetir enquanto houver um aberto). Ver "Verificação semanal dos links" em
+  Publicação
+- `npm run verificar-links` faz o mesmo na hora, no seu computador (com a
+  `DATABASE_URL` do banco que quiser verificar)
 - "Quebrado" = página inexistente (404, 410), erro do servidor (5xx) ou domínio
   inexistente; sites que bloqueiam robôs (401, 403, 429) ficam como "não
   confirmado"
@@ -353,7 +358,7 @@ automaticamente pela biblioteca de sessões).
 | `INSERT` | Reporte e seus aspectos               | `routes/reportes.js`                 |
 | `SELECT` | Lista agrupada e resumo dos reportes  | `routes/reportes.js`                 |
 | `UPDATE` | Analisar, resolver ou descartar       | `routes/reportes.js`                 |
-| `INSERT` | Reporte automático de link quebrado   | `scripts/verificar_links.js`         |
+| `INSERT` | Reporte automático de link quebrado   | `utils/verificarTodosLinks.js`       |
 
 ## Limitações conhecidas
 
@@ -391,6 +396,35 @@ inicie o servidor com `npm start`. Ajustes necessários antes de publicar:
    professor por um canal seguro
 6. Usar, no banco de produção, um usuário próprio da aplicação, com permissão
    apenas no banco do projeto
+7. Configurar na hospedagem a variável `CRON_SECRET` (ver abaixo)
+
+### Verificação semanal dos links (Cron Job da Vercel)
+
+O `vercel.json` agenda a chamada de `GET /cron/verificar-links` toda
+segunda-feira às 9h UTC (6h em Brasília; no plano gratuito, a Vercel dispara
+em algum momento dentro dessa hora). A rota está em `src/routes/cron.js`.
+
+1. Na Vercel, abrir o projeto > Settings > Environment Variables e criar
+   `CRON_SECRET` no ambiente Production, com uma sequência aleatória de pelo
+   menos 16 letras e números (sem espaços)
+2. Fazer um novo deploy (a variável só vale a partir do próximo deploy)
+3. Conferir em Observability > Schedules > Cron Jobs: o agendamento aparece
+   ali, com os botões para rodar na hora (Run) e ver o resultado (View Logs)
+
+Detalhes:
+
+- A Vercel envia o cabeçalho `Authorization: Bearer <CRON_SECRET>`. Sem ele,
+  ou sem a variável configurada, a rota responde 401
+- Só roda no deploy de produção (branch `main`), nunca nas prévias
+- A função pode durar até 300 segundos (limite do plano gratuito). Depois de
+  240 segundos, a verificação para de começar testes novos; a resposta informa
+  quantos links ficaram sem testar (`naoVerificados`). Os links são testados em
+  ordem aleatória, então os que ficarem de fora numa semana entram na outra
+- A Vercel não repete a chamada se ela falhar; a próxima tentativa é na semana
+  seguinte
+- Para mudar o dia ou a hora, altere `schedule` no `vercel.json` (formato cron,
+  sempre em UTC) e faça um novo deploy. No plano gratuito, o mínimo é uma vez
+  por dia
 
 ## Melhorias futuras
 

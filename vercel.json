@@ -4,7 +4,14 @@
   "outputDirectory": "dist",
   "functions": {
     "server.js": {
-      "includeFiles": "dist/**"
+      "includeFiles": "dist/**",
+      "maxDuration": 300
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/cron/verificar-links",
+      "schedule": "0 9 * * 1"
+    }
+  ]
 }
