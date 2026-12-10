@@ -9,6 +9,7 @@ export default function Confirmacao({
   processando = false,
   aoConfirmar,
   aoCancelar,
+  perigo = true, // false para ações que não apagam nada (ex.: "Resolver")
 }) {
   const janela = useRef(null);
 
@@ -38,7 +39,12 @@ export default function Confirmacao({
         <button type="button" disabled={processando} onClick={() => janela.current.close()}>
           Cancelar
         </button>
-        <button type="button" className="botao-perigo" disabled={processando} onClick={aoConfirmar}>
+        <button
+          type="button"
+          className={perigo ? "botao-perigo" : "botao-confirmar"}
+          disabled={processando}
+          onClick={aoConfirmar}
+        >
           {processando ? textoProcessando : textoConfirmar}
         </button>
       </div>

@@ -10,6 +10,7 @@ import authRouter from "./routes/auth.js";
 import opcoesRouter from "./routes/opcoes.js";
 import cardsRouter from "./routes/cards.js";
 import contasRouter from "./routes/contas.js";
+import reportesRouter from "./routes/reportes.js";
 
 const app = express();
 
@@ -58,6 +59,7 @@ app.use(authRouter);
 app.use(opcoesRouter);
 app.use(cardsRouter);
 app.use(contasRouter);
+app.use(reportesRouter);
 
 // Front-end em React (pasta web/).
 if (producao) {

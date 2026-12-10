@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
 import ErroCampo from "../componentes/ErroCampo.jsx";
 import { useTitulo } from "../hooks/useTitulo.js";
-import { navegar } from "../roteador.jsx";
+import { Link, navegar } from "../roteador.jsx";
 import { atributosDeErro, semErro, validarFormulario } from "../validacao.js";
 
 export default function Login() {
@@ -13,6 +13,14 @@ export default function Login() {
   const [erro, setErro] = useState(""); // erro vindo do servidor
   const [erros, setErros] = useState({}); // erros de preenchimento, por campo
   const [enviando, setEnviando] = useState(false);
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const campoEmail = useRef(null);
+
+  // Quando o servidor recusa o login, o cursor volta ao e-mail
+  // (o aviso de erro é anunciado pelo leitor de tela por ter role="alert").
+  useEffect(() => {
+    if (erro) campoEmail.current?.focus();
+  }, [erro]);
 
   useEffect(() => {
     fetch("/admin/eu")
@@ -53,8 +61,14 @@ export default function Login() {
   return (
     <>
       <Cabecalho />
+      <Link to="/" className="link-voltar">
+        Voltar ao catálogo
+      </Link>
       <h1>Login</h1>
       <form id="formulario-login" method="POST" action="/login" noValidate onSubmit={entrar}>
+        <p id="error-message" role="alert">
+          {erro}
+        </p>
         <label>
           E-mail
           <input
@@ -62,6 +76,7 @@ export default function Login() {
             name="email"
             required
             autoComplete="username"
+            ref={campoEmail}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -74,7 +89,7 @@ export default function Login() {
         <label>
           Senha
           <input
-            type="password"
+            type={mostrarSenha ? "text" : "password"}
             name="senha"
             required
             autoComplete="current-password"
@@ -87,13 +102,19 @@ export default function Login() {
           />
           <ErroCampo id="erro_senha" mensagem={erros.senha} />
         </label>
+        {/* Fora do <label>, para não entrar no nome do campo de senha */}
+        <button
+          type="button"
+          className="botao-mostrar-senha"
+          aria-pressed={mostrarSenha}
+          onClick={() => setMostrarSenha((atual) => !atual)}
+        >
+          Mostrar senha
+        </button>
         <button type="submit" disabled={enviando}>
           {enviando ? "Entrando..." : "Entrar"}
         </button>
       </form>
-      <p id="error-message" aria-live="polite">
-        {erro}
-      </p>
     </>
   );
 }

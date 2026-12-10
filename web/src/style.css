@@ -281,17 +281,19 @@ legend {
 
 /* ---------- Chips de filtro (tags com checkbox) ---------- */
 #lista_tags,
-#filtro_tags {
+#filtro_tags,
+#reporte_tags {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espaco-2);
-  font-size: 12px; /* Legenda — texto "Escolha uma categoria..." */
-  line-height: 16px;
+  font-size: 14px; /* Legenda — texto "Escolha uma categoria..." */
+  line-height: 20px;
   color: var(--cor-texto-secundario);
 }
 
 #lista_tags label,
-#filtro_tags label {
+#filtro_tags label,
+#reporte_tags label {
   position: relative;
   flex-direction: row;
   align-items: center;
@@ -309,7 +311,8 @@ legend {
 
 /* Esconde a caixinha, mas mantém acessível pelo teclado */
 #lista_tags input[type="checkbox"],
-#filtro_tags input[type="checkbox"] {
+#filtro_tags input[type="checkbox"],
+#reporte_tags input[type="checkbox"] {
   position: absolute;
   opacity: 0;
   width: 1px;
@@ -319,14 +322,16 @@ legend {
 
 /* Chip ativo */
 #lista_tags label:has(input:checked),
-#filtro_tags label:has(input:checked) {
+#filtro_tags label:has(input:checked),
+#reporte_tags label:has(input:checked) {
   color: var(--cor-texto-marca);
   background: var(--cor-fundo-marca-sutil);
   border-color: var(--cor-borda-marca);
 }
 
 #lista_tags label:has(input:checked)::after,
-#filtro_tags label:has(input:checked)::after {
+#filtro_tags label:has(input:checked)::after,
+#reporte_tags label:has(input:checked)::after {
   content: "";
   width: 16px;
   height: 16px;
@@ -336,7 +341,8 @@ legend {
 }
 
 #lista_tags label:has(input:focus-visible),
-#filtro_tags label:has(input:focus-visible) {
+#filtro_tags label:has(input:focus-visible),
+#reporte_tags label:has(input:focus-visible) {
   outline: 2px solid var(--cor-borda-foco);
   outline-offset: 2px;
 }
@@ -632,6 +638,44 @@ body:has(#formulario-login) h1 {
   width: 100%;
 }
 
+/* Link "Voltar ao catálogo" acima do login */
+body:has(#formulario-login) .link-voltar {
+  display: inline-block;
+  margin-bottom: var(--espaco-5);
+}
+
+/* O aviso de erro agora fica dentro do cartão, no topo do formulário */
+#formulario-login #error-message {
+  margin: 0;
+}
+
+/* "Mostrar senha": botão de texto, pequeno, logo abaixo do campo */
+#formulario-login .botao-mostrar-senha {
+  align-self: flex-end;
+  width: auto;
+  height: auto;
+  min-height: 24px;
+  margin-top: calc(-1 * var(--espaco-3));
+  padding: var(--espaco-1) 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--cor-texto-marca);
+  background: none;
+  border: none;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+#formulario-login .botao-mostrar-senha:hover,
+#formulario-login .botao-mostrar-senha:active {
+  transform: none;
+  box-shadow: none;
+}
+
+#formulario-login .botao-mostrar-senha[aria-pressed="true"] {
+  font-weight: 700;
+}
+
 body:has(#formulario_senha) #root > a {
   display: inline-block;
   margin-top: var(--espaco-5);
@@ -911,8 +955,8 @@ body:has(#lista_cards) #filtros {
 #lista_cards .card-tags li {
   padding: 2px var(--espaco-2);
   font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--cor-texto-secundario);
   background: var(--cor-fundo-sutil);
   border-radius: 6px;
@@ -924,11 +968,43 @@ body:has(#lista_cards) #filtros {
   opacity: 0.6;
 }
 
-/* "Abrir material" no rodapé do card */
-#lista_cards article a {
-  align-self: flex-end;
+/* Rodapé do card: data de publicação à esquerda, "Abrir material" à direita */
+#lista_cards .card-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
   margin-top: auto;
-  padding: var(--espaco-2) 0 0 var(--espaco-2);
+  padding-top: var(--espaco-2);
+}
+
+#lista_cards .card-data {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--cor-texto-secundario);
+}
+
+#lista_cards article a {
+  padding: var(--espaco-2) 0 var(--espaco-2) var(--espaco-2);
+}
+
+/* Nenhum resultado: mensagem com atalhos para limpar filtros ou busca */
+#sem_resultados {
+  grid-column: 1 / -1;
+}
+
+#sem_resultados p {
+  margin: 0 0 var(--espaco-3);
+}
+
+.sem-resultados-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.sem-resultados-acoes:empty {
+  display: none;
 }
 
 /* Modal de detalhes */
@@ -1038,6 +1114,12 @@ body:has(#lista_cards) #filtros {
   margin-top: var(--espaco-6);
 }
 
+/* Confirmação que não apaga nada (ex.: "Marcar como resolvido") */
+.botao-confirmar {
+  color: var(--cor-texto-sobre-marca);
+  background: var(--cor-fundo-marca);
+}
+
 /* Botão de ação destrutiva */
 .botao-perigo {
   color: var(--cor-texto-sobre-marca);
@@ -1100,8 +1182,8 @@ table {
 th {
   padding: var(--espaco-3) var(--espaco-6);
   font-weight: 700; /* Rótulo/S */
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   letter-spacing: 0.2px;
   text-align: left;
   color: var(--cor-texto-secundario);
@@ -1228,6 +1310,33 @@ body:has(#formulario_conta) #root > a {
   box-shadow: var(--sombra-3);
 }
 
+/* Botão "Copiar" ao lado da senha provisória */
+#senha_criada .botao-copiar {
+  height: 32px;
+  margin-left: var(--espaco-2);
+  padding: 0 var(--espaco-3);
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: var(--sombra-2);
+}
+
+/* Busca da lista de contas */
+.campo-busca-contas {
+  display: block;
+  max-width: 440px;
+  margin-bottom: var(--espaco-2);
+}
+
+#contagem_contas {
+  margin: 0 0 var(--espaco-3);
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+#contagem_contas:empty {
+  display: none;
+}
+
 #senha_criada p:last-child {
   margin: 0;
   font-size: 14px;
@@ -1300,6 +1409,9 @@ a[href="/painel/nova"]::before,
 }
 .cabecalho-acoes a[href="/painel"]::before {
   --icone: url("/img/icones/camadas.svg");
+}
+.cabecalho-acoes a[href="/reportes"]::before {
+  --icone: url("/img/icones/alerta.svg");
 }
 .cabecalho-acoes a[href="/contas"]::before {
   --icone: url("/img/icones/usuario.svg");
@@ -1443,6 +1555,473 @@ select {
 }
 #tabela_cards td:last-child button::before {
   --icone: url("/img/icones/lixeira.svg");
+}
+
+/* =========================================================
+   REPORTAR PROBLEMA (modal de detalhes do catálogo)
+   ========================================================= */
+.detalhes-reportar {
+  margin: var(--espaco-5) 0 0;
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+#botao_reportar {
+  height: 40px;
+  padding: 0 var(--espaco-4);
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: var(--sombra-2);
+}
+
+#botao_reportar::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  margin-right: var(--espaco-2);
+  background-color: currentColor;
+  -webkit-mask: url("/img/icones/alerta.svg") center / contain no-repeat;
+  mask: url("/img/icones/alerta.svg") center / contain no-repeat;
+}
+
+/* Com o formulário aberto, o modal se expande para caber os dois */
+#detalhes.com-reporte {
+  max-width: 1120px;
+}
+
+#area_reporte {
+  margin-top: var(--espaco-6);
+  padding-top: var(--espaco-6);
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+#reporte_titulo {
+  margin: 0 0 var(--espaco-2);
+  font-size: 20px;
+  line-height: 28px;
+}
+
+#reporte_titulo:focus {
+  outline: none;
+}
+
+#reporte_titulo:focus-visible {
+  outline: 2px solid var(--cor-borda-foco);
+  outline-offset: 2px;
+}
+
+.reporte-instrucao {
+  margin: 0 0 var(--espaco-4);
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+#formulario_reporte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+#formulario_reporte .aviso {
+  margin: 0;
+}
+
+.aspectos-reporte,
+fieldset.sugestao-reporte {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.aspectos-reporte legend,
+fieldset.sugestao-reporte legend {
+  margin-bottom: var(--espaco-2);
+  padding: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.aspecto-reporte {
+  margin-bottom: var(--espaco-2);
+  padding: var(--espaco-3);
+  border: 2px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-md);
+}
+
+.aspecto-reporte.marcado {
+  background: var(--cor-fundo-sutil);
+}
+
+.aspecto-reporte-opcao {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  cursor: pointer;
+}
+
+.aspecto-reporte-opcao input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--cor-fundo-marca);
+}
+
+.valor-atual {
+  display: block;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+}
+
+.sugestao-reporte {
+  margin-top: var(--espaco-3);
+  padding-left: 32px;
+}
+
+.contador-caracteres {
+  align-self: flex-end;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+}
+
+/* Armadilha para robôs: fora da tela, sem atrapalhar leitores de tela */
+.campo-armadilha {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.reporte-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-3);
+}
+
+/* Computador: detalhes à esquerda, formulário à direita.
+   Os detalhes ficam parados enquanto a pessoa rola o formulário. */
+@media (min-width: 1024px) {
+  #detalhes.com-reporte[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  #detalhes.com-reporte .detalhes-conteudo {
+    position: sticky;
+    top: 0;
+  }
+
+  #detalhes.com-reporte #area_reporte {
+    margin-top: 0;
+    padding-top: 0;
+    padding-left: 40px;
+    border-top: none;
+    border-left: 1px solid var(--cor-borda-padrao);
+  }
+}
+
+/* =========================================================
+   REPORTES (área administrativa)
+   ========================================================= */
+.cabecalho-acoes .contador-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: var(--espaco-1);
+  padding: 0 6px;
+  font-size: 12px; /* fica visível mesmo quando o texto do menu some no celular */
+  line-height: 20px;
+  color: var(--cor-texto-principal);
+  background: #f2a93b;
+  border-radius: var(--raio-total);
+}
+
+/* Painel: "2 reportes" ao lado do título */
+#tabela_cards td:first-child .indicador-reportes {
+  display: inline-block;
+  margin-left: var(--espaco-2);
+  padding: 0 var(--espaco-2);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--cor-texto-erro);
+  background: var(--cor-fundo-erro);
+  border: 1px solid var(--cor-texto-erro);
+  border-radius: var(--raio-total);
+  white-space: nowrap;
+}
+
+.abas-reportes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: var(--espaco-6) 0 var(--espaco-4);
+}
+
+.abas-reportes button {
+  height: 40px;
+  font-size: 14px;
+  box-shadow: var(--sombra-2);
+}
+
+.abas-reportes button[aria-pressed="true"] {
+  color: var(--cor-texto-marca);
+  background: var(--cor-fundo-marca-sutil);
+  border-color: var(--cor-borda-marca);
+}
+
+#contagem_reportes {
+  margin: 0 0 var(--espaco-3);
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+#contagem_reportes:empty {
+  display: none;
+}
+
+.lista-reportes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grupo-reporte {
+  margin-bottom: var(--espaco-4);
+  padding: var(--espaco-5);
+  background: var(--cor-fundo-superficie);
+  border: 2px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-3);
+}
+
+.grupo-reporte.destacado {
+  outline: 3px solid var(--cor-borda-foco);
+  outline-offset: 2px;
+}
+
+.grupo-reporte-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.grupo-reporte h2 {
+  margin: 0;
+  font-family: var(--fonte-texto);
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.grupo-reporte h2 a {
+  color: var(--cor-texto-principal);
+}
+
+.contador-reportes {
+  flex: none;
+  padding: 2px var(--espaco-3);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--cor-texto-erro);
+  background: var(--cor-fundo-erro);
+  border-radius: var(--raio-total);
+}
+
+.classificacao-atual {
+  margin: var(--espaco-1) 0 var(--espaco-3);
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+.aspectos-reportados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-3);
+  padding: 0;
+  list-style: none;
+}
+
+.aspectos-reportados li {
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--cor-fundo-sutil);
+  border-radius: var(--raio-md);
+}
+
+.contagem-aspecto {
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+.sugestoes-aspecto {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.teste-link {
+  margin: 0 0 var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  font-size: 14px;
+  border-radius: var(--raio-md);
+}
+
+.teste-link-quebrado {
+  color: var(--cor-texto-erro);
+  background: var(--cor-fundo-erro);
+}
+
+.teste-link-ok {
+  color: var(--cor-texto-sucesso);
+  background: var(--cor-fundo-sucesso);
+}
+
+.teste-link-indeterminado {
+  background: var(--cor-fundo-neutro);
+}
+
+.comentarios-reporte h4 {
+  margin: 0 0 var(--espaco-1);
+  font-size: 14px;
+}
+
+.comentarios-reporte ul {
+  margin: 0 0 var(--espaco-3);
+  padding-left: var(--espaco-5);
+  font-size: 14px;
+}
+
+.data-comentario,
+.mais-comentarios {
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+.datas-reporte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-3);
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+.etiqueta-situacao {
+  padding: 0 var(--espaco-2);
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--cor-texto-principal);
+  background: var(--cor-fundo-neutro);
+  border-radius: var(--raio-total);
+}
+
+.situacao-novo {
+  background: var(--cor-fundo-destaque-sutil);
+  color: var(--cor-texto-destaque);
+}
+
+.situacao-em_analise,
+.situacao-automatico {
+  background: var(--cor-fundo-info);
+}
+
+.situacao-resolvido {
+  background: var(--cor-fundo-sucesso);
+  color: var(--cor-texto-sucesso);
+}
+
+.acoes-reporte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.acoes-reporte button {
+  height: 40px;
+  font-size: 14px;
+  box-shadow: var(--sombra-2);
+}
+
+.acoes-reporte .botao-descartar {
+  color: var(--cor-texto-erro);
+}
+
+.estado-lista {
+  color: var(--cor-texto-secundario);
+}
+
+/* Edição: reportes abertos da recomendação, acima do formulário */
+#reportes_da_recomendacao {
+  margin-bottom: var(--espaco-6);
+  padding: var(--espaco-5);
+  background: var(--cor-fundo-destaque-sutil);
+  border: 2px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-md);
+  box-shadow: var(--sombra-3);
+}
+
+#reportes_da_recomendacao h2 {
+  margin: 0 0 var(--espaco-3);
+  font-family: var(--fonte-texto);
+  font-size: 18px;
+}
+
+#reportes_da_recomendacao .aspectos-reportados li {
+  background: var(--cor-fundo-superficie);
+}
+
+.confirmacao textarea {
+  margin-top: var(--espaco-1);
+}
+
+body:has(.lista-reportes) .link-voltar,
+body:has(#contagem_reportes) .link-voltar {
+  display: inline-block;
+  margin-top: var(--espaco-6);
+}
+
+/* =========================================================
+   ACESSIBILIDADE
+   ========================================================= */
+
+/* Rótulos que só fazem sentido no celular (no desktop, o cabeçalho da tabela já diz) */
+.rotulo-celular {
+  display: none;
+}
+
+/* Links depois de salvar uma recomendação */
+.acoes-pos-salvar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+  margin: calc(-1 * var(--espaco-3)) 0 var(--espaco-6);
+}
+
+/* Quem pede menos movimento no sistema não vê botões e cards se deslocando */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:hover,
+  button:active,
+  a:hover,
+  a:active,
+  #lista_cards article:hover {
+    transform: none !important;
+  }
 }
 
 /* =========================================================
@@ -1592,18 +2171,86 @@ select {
     align-self: start;
   }
 
-  #tabela_cards td:nth-child(3):not(:empty)::before {
-    content: "Tags: ";
+  /* Rótulos "Tags:" e "Publicada em" (no HTML, só aparecem no celular) */
+  .rotulo-celular {
+    display: inline;
+  }
+
+  #tabela_cards td:nth-child(3) .rotulo-celular {
     font-weight: 700;
   }
 
-  #tabela_cards td:nth-child(4) {
-    font-size: 12px;
-    line-height: 16px;
+  .grupo-reporte {
+    padding: var(--espaco-4);
   }
 
-  #tabela_cards td:nth-child(4)::before {
-    content: "Publicada em ";
+  .reporte-acoes button {
+    flex: 1 1 auto;
+  }
+
+  #tabela_cards td:nth-child(4) {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* Contas: cada conta vira um cartão, com os botões sempre à vista */
+  table:has(#tabela_contas) {
+    overflow: visible;
+  }
+
+  table:has(#tabela_contas) thead {
+    display: none;
+  }
+
+  #tabela_contas {
+    display: block;
+  }
+
+  #tabela_contas tr {
+    display: grid;
+    gap: var(--espaco-1);
+    padding: var(--espaco-4);
+    border-bottom: 1px solid var(--cor-borda-padrao);
+  }
+
+  #tabela_contas tr:last-child {
+    border-bottom: none;
+  }
+
+  #tabela_contas td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  #tabela_contas td:first-child {
+    margin-bottom: var(--espaco-1);
+  }
+
+  #tabela_contas td:last-child:not(:only-child) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+    margin-top: var(--espaco-2);
+    white-space: normal;
+  }
+
+  #tabela_contas td:last-child:empty {
+    display: none;
+  }
+
+  #tabela_contas td:only-child {
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+  }
+
+  #tabela_contas .rotulo-celular {
+    font-weight: 700;
+  }
+
+  .campo-busca-contas {
+    max-width: none;
   }
 
   #detalhes {

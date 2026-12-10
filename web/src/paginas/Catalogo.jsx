@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buscarLista } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
+import FormularioReporte from "../componentes/FormularioReporte.jsx";
 import ListaTags from "../componentes/ListaTags.jsx";
 import Opcoes from "../componentes/Opcoes.jsx";
 import { useOpcoes, useTagsDaCategoria } from "../hooks/useOpcoes.js";
@@ -10,6 +11,7 @@ import {
   classificacao,
   formatarData,
   IDIOMAS,
+  jaReportou,
   nomesDasTags,
   semAcentos,
 } from "../util.js";
@@ -51,7 +53,9 @@ export default function Catalogo() {
           card.categoria_id === Number(filtros.categoriaId)) &&
         (!filtros.nivelId || card.nivel_id === Number(filtros.nivelId)) &&
         (!filtros.idioma || card.idioma === filtros.idioma) &&
-        filtros.tags.every((id) => card.tags.some((tag) => tag.id === id)),
+        // Tags com lógica "OU": basta o card ter uma das tags marcadas.
+        (filtros.tags.length === 0 ||
+          filtros.tags.some((id) => card.tags.some((tag) => tag.id === id))),
     );
   }, [cards, busca, filtros]);
 
@@ -64,19 +68,40 @@ export default function Catalogo() {
     );
   }
 
+  // "Limpar filtros" tira só os filtros; o termo de busca continua.
   function limpar() {
     setFiltros(FILTROS_VAZIOS);
-    setBusca("");
   }
+
+  const temFiltros =
+    filtros.tipoId ||
+    filtros.categoriaId ||
+    filtros.nivelId ||
+    filtros.idioma ||
+    filtros.tags.length > 0;
 
   let lista;
   if (erro) lista = "Não foi possível carregar o catálogo. Tente novamente.";
   else if (!cards) lista = "Carregando...";
+  else if (cards.length === 0) lista = "Nenhuma recomendação cadastrada ainda.";
   else if (visiveis.length === 0)
-    lista =
-      cards.length === 0
-        ? "Nenhuma recomendação cadastrada ainda."
-        : "Nenhuma recomendação encontrada.";
+    lista = (
+      <div id="sem_resultados">
+        <p>Nenhuma recomendação encontrada.</p>
+        <div className="sem-resultados-acoes">
+          {temFiltros && (
+            <button type="button" onClick={limpar}>
+              Limpar filtros
+            </button>
+          )}
+          {busca && (
+            <button type="button" onClick={() => setBusca("")}>
+              Limpar busca
+            </button>
+          )}
+        </div>
+      </div>
+    );
   else
     lista = visiveis.map((card) => (
       <CardRecomendacao key={card.id} card={card} aoAbrir={setSelecionado} />
@@ -264,31 +289,53 @@ function CardRecomendacao({ card, aoAbrir }) {
         </ul>
       )}
 
-      <a
-        href={card.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-      >
-        Abrir material
-      </a>
+      <div className="card-rodape">
+        <time className="card-data" dateTime={card.data_envio}>
+          {formatarData(card.data_envio)}
+        </time>
+        <a
+          href={card.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+        >
+          Abrir material
+        </a>
+      </div>
     </article>
   );
 }
 
 function Detalhes({ card, aoFechar }) {
   const janela = useRef(null);
+  const botaoReportar = useRef(null);
+  // Com o formulário de report aberto, o modal se expande (detalhes + formulário)
+  const [reportando, setReportando] = useState(false);
+  const [reportado, setReportado] = useState(false);
 
   useEffect(() => {
     const dialogo = janela.current;
     if (card && !dialogo.open) dialogo.showModal();
     if (!card && dialogo.open) dialogo.close();
+    setReportando(false);
+    setReportado(card ? jaReportou(card.id) : false);
   }, [card]);
+
+  function fecharReporte() {
+    setReportando(false);
+    // Devolve o foco para quem abriu o formulário (depois de enviar, o botão
+    // vira um texto; aí o foco vai para o "Fechar" do modal)
+    requestAnimationFrame(() =>
+      (botaoReportar.current ?? janela.current?.querySelector("#fechar_detalhes"))?.focus(),
+    );
+  }
 
   return (
     <dialog
       id="detalhes"
       ref={janela}
+      className={reportando ? "com-reporte" : undefined}
+      aria-labelledby="detalhes_titulo"
       onClose={aoFechar}
       onClick={(evento) => {
         if (evento.target === janela.current) janela.current.close();
@@ -305,6 +352,7 @@ function Detalhes({ card, aoFechar }) {
             ✕
           </button>
 
+          <div className="detalhes-conteudo">
           <h2 id="detalhes_titulo">{card.titulo}</h2>
           <p id="detalhes_classificacao">{classificacao(card)}</p>
           <p id="detalhes_tags">Tags: {nomesDasTags(card)}</p>
@@ -330,6 +378,32 @@ function Detalhes({ card, aoFechar }) {
           >
             Abrir material
           </a>
+
+          <p className="detalhes-reportar">
+            {reportado ? (
+              "Você já reportou um problema nesta recomendação. Obrigado!"
+            ) : (
+              <button
+                type="button"
+                id="botao_reportar"
+                ref={botaoReportar}
+                aria-expanded={reportando}
+                aria-controls="area_reporte"
+                onClick={() => setReportando(true)}
+              >
+                Reportar problema
+              </button>
+            )}
+          </p>
+          </div>
+
+          {reportando && (
+            <FormularioReporte
+              card={card}
+              aoCancelar={fecharReporte}
+              aoEnviar={() => setReportado(true)}
+            />
+          )}
         </>
       )}
     </dialog>

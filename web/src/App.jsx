@@ -6,6 +6,7 @@ import Login from "./paginas/Login.jsx";
 import NaoEncontrada from "./paginas/NaoEncontrada.jsx";
 import NovaRecomendacao from "./paginas/NovaRecomendacao.jsx";
 import Painel from "./paginas/Painel.jsx";
+import Reportes from "./paginas/Reportes.jsx";
 import Senha from "./paginas/Senha.jsx";
 import { combinar, navegar, useLocalizacao } from "./roteador.jsx";
 
@@ -17,6 +18,7 @@ const ROTAS = [
   { caminho: "/painel/nova", tela: NovaRecomendacao },
   { caminho: "/painel/editar/:id", tela: EditarRecomendacao },
   { caminho: "/contas", tela: Contas },
+  { caminho: "/reportes", tela: Reportes },
   { caminho: "/senha", tela: Senha },
 ];
 
