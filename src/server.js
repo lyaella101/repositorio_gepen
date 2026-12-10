@@ -10,6 +10,8 @@ import authRouter from "./routes/auth.js";
 import opcoesRouter from "./routes/opcoes.js";
 import cardsRouter from "./routes/cards.js";
 import contasRouter from "./routes/contas.js";
+import reportesRouter from "./routes/reportes.js";
+import cronRouter from "./routes/cron.js";
 
 const app = express();
 
@@ -33,6 +35,10 @@ if (producao) {
 app.set("trust proxy", 1);
 
 app.use(express.json());
+
+// Tarefas agendadas pela Vercel (ver vercel.json). Ficam antes da sessão:
+// são chamadas pela Vercel, sem login, e protegidas pelo CRON_SECRET.
+app.use(cronRouter);
 
 const PgStore = connectPgSimple(session);
 
@@ -58,6 +64,7 @@ app.use(authRouter);
 app.use(opcoesRouter);
 app.use(cardsRouter);
 app.use(contasRouter);
+app.use(reportesRouter);
 
 // Front-end em React (pasta web/).
 if (producao) {

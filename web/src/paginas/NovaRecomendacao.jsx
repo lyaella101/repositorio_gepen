@@ -47,6 +47,13 @@ export default function NovaRecomendacao() {
 
       <Mensagem mensagem={mensagem} />
 
+      {mensagem?.tipo === "sucesso" && (
+        <p className="acoes-pos-salvar">
+          <Link to="/">Ver no catálogo</Link>
+          <Link to="/painel">Voltar ao painel</Link>
+        </p>
+      )}
+
       <FormularioRecomendacao
         aoSalvar={salvar}
         aoErro={(texto) => setMensagem({ tipo: "erro", texto })}

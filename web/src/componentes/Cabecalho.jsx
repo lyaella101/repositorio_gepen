@@ -1,4 +1,5 @@
 import { requisitar } from "../api.js";
+import { useResumoReportes } from "../hooks/useResumoReportes.js";
 import { useSessao } from "../hooks/useSessao.js";
 import { Link, navegar, useLocalizacao } from "../roteador.jsx";
 
@@ -26,6 +27,7 @@ export default function Cabecalho({ area = "publica" }) {
 function NavegacaoAdmin() {
   const { usuario } = useSessao();
   const { caminho } = useLocalizacao();
+  const { recomendacoes: comReportes } = useResumoReportes();
 
   async function sair(evento) {
     evento.preventDefault();
@@ -48,6 +50,18 @@ function NavegacaoAdmin() {
     <nav className="cabecalho-acoes" aria-label="Área administrativa">
       <Link to="/painel" aria-current={atual("/painel")}>
         Painel
+      </Link>
+      <Link to="/reportes" aria-current={atual("/reportes")}>
+        Reportes
+        {comReportes > 0 && (
+          <span className="contador-nav">
+            <span className="visualmente-oculto"> (</span>
+            {comReportes}
+            <span className="visualmente-oculto">
+              {comReportes === 1 ? " recomendação com reportes abertos)" : " recomendações com reportes abertos)"}
+            </span>
+          </span>
+        )}
       </Link>
       {usuario?.papel === "professor" && (
         <Link to="/contas" aria-current={atual("/contas")}>

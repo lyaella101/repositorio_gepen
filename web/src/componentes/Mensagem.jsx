@@ -7,7 +7,14 @@ export default function Mensagem({ id = "mensagem", mensagem }) {
 
   useEffect(() => {
     if (texto && tipo) {
-      ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      // Rolagem suave, a menos que a pessoa tenha pedido menos movimento no sistema
+      const semMovimento = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      ref.current?.scrollIntoView({
+        behavior: semMovimento ? "auto" : "smooth",
+        block: "center",
+      });
     }
   }, [texto, tipo]);
 

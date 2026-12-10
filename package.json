@@ -8,6 +8,7 @@
     "build": "vite build",
     "start": "node src/server.js --producao",
     "criar-admin": "node scripts/criar_admin.js",
+    "verificar-links": "node scripts/verificar_links.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

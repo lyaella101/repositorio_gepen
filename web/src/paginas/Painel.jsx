@@ -5,6 +5,7 @@ import Mensagem from "../componentes/Mensagem.jsx";
 import Confirmacao from "../componentes/Confirmacao.jsx";
 import Opcoes from "../componentes/Opcoes.jsx";
 import { useOpcoes } from "../hooks/useOpcoes.js";
+import { atualizarResumoReportes, useResumoReportes } from "../hooks/useResumoReportes.js";
 import { useSessao } from "../hooks/useSessao.js";
 import { useTitulo } from "../hooks/useTitulo.js";
 import { Link } from "../roteador.jsx";
@@ -32,6 +33,7 @@ export default function Painel() {
   const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [mensagem, setMensagem] = useState(null);
+  const { porCard: reportesPorCard } = useResumoReportes();
 
   useEffect(() => {
     if (!usuario) return;
@@ -88,6 +90,7 @@ export default function Painel() {
       if (ok) {
         setCards((atuais) => atuais.filter((item) => item.id !== card.id));
         setMensagem({ tipo: "sucesso", texto: dados.message });
+        atualizarResumoReportes(); // os reportes da recomendação excluída somem junto
       } else {
         setMensagem({
           tipo: "erro",
@@ -134,10 +137,25 @@ export default function Painel() {
           <a href={card.url} target="_blank" rel="noopener noreferrer">
             {card.titulo}
           </a>
+          {reportesPorCard[card.id] > 0 && (
+            <Link to={`/reportes?card=${card.id}`} className="indicador-reportes">
+              {reportesPorCard[card.id]}{" "}
+              {reportesPorCard[card.id] === 1 ? "reporte" : "reportes"}
+              <span className="visualmente-oculto"> abertos de {card.titulo}</span>
+            </Link>
+          )}
         </td>
         <td>{classificacao(card)}</td>
-        <td>{nomesDasTags(card)}</td>
-        <td>{formatarData(card.data_envio)}</td>
+        <td>
+          {card.tags.length > 0 && (
+            <span className="rotulo-celular">Tags: </span>
+          )}
+          {nomesDasTags(card)}
+        </td>
+        <td>
+          <span className="rotulo-celular">Publicada em </span>
+          {formatarData(card.data_envio)}
+        </td>
         <td>
           <Link to={`/painel/editar/${card.id}`}>Editar</Link>{" "}
           <button type="button" onClick={() => setParaExcluir(card)}>

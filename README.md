@@ -16,6 +16,10 @@ Projeto desenvolvido para a disciplina Engenharia de Software.
 - Busca pelo título, sem diferenciar maiúsculas e acentos
 - Filtros combináveis por tipo, categoria, tags, nível e idioma
 - Detalhes de cada recomendação em uma janela, com link para o material
+- Reportar problema numa recomendação (link quebrado, tipo, categoria, tags,
+  nível, idioma, título ou descrição, conteúdo inadequado ou outro), com
+  sugestão do valor certo; a janela de detalhes se expande para mostrar o
+  formulário ao lado das informações
 
 **Área administrativa (professores e bolsistas)**
 
@@ -25,6 +29,14 @@ Projeto desenvolvido para a disciplina Engenharia de Software.
 - Painel com busca pelo título e filtros por tipo, categoria, nível e idioma
 - Cadastro, edição e exclusão de recomendações, com tags por categoria
 - Gerenciamento de contas: criação, desativação e redefinição de senha (somente professores)
+- Tela **Reportes**: problemas apontados pelos estudantes, agrupados por
+  recomendação, com contagem por aspecto, sugestões mais votadas, comentários e
+  teste automático do link; ações de marcar em análise, resolver e descartar
+- Contador de reportes abertos no menu e indicador no painel; ao salvar a
+  edição de uma recomendação com reportes abertos, o sistema pergunta se o
+  problema foi resolvido
+- Verificação de todos os links toda semana no site publicado (Cron Job da
+  Vercel) e, a qualquer momento, pelo comando `npm run verificar-links`
 
 ## Tecnologias
 
@@ -71,6 +83,8 @@ O `npm install` baixa as bibliotecas listadas no `package.json` para a pasta
    2. `02_seed.sql`: tipos, categorias, níveis e tags
    3. `03_dados_teste.sql`: um professor de teste e recomendações de exemplo
       (**somente em desenvolvimento**, rodar uma única vez)
+   4. `04_reportes.sql`: as tabelas de reportes (em um banco que já existe,
+      basta rodar este arquivo uma vez)
 
 ### 4. Configurar as variáveis de ambiente
 
@@ -140,14 +154,16 @@ entrando como professor.
 ### Estrutura de pastas
 
 ```
-db/                    scripts SQL (schema, seed e dados de teste)
-scripts/               ferramentas de linha de comando (criar_admin.js)
+db/                    scripts SQL (schema, seed, dados de teste e reportes)
+scripts/               ferramentas de linha de comando (criar_admin.js e
+                       verificar_links.js)
 src/                   servidor (Express)
   server.js            configuração do servidor (ponto de partida)
   db.js                conexão com o banco
   middlewares/         requireAuth (está logado?) e requireProfessor (é professor?)
-  routes/              rotas: auth, opcoes, cards e contas
-  utils/               funções de validação
+  routes/              rotas: auth, opcoes, cards, contas, reportes e cron
+  utils/               validação e verificação de links (verificarLink.js
+                       testa um link; verificarTodosLinks.js testa todos)
 web/                   front-end (React)
   index.html           página única onde o React é montado
   public/              arquivos copiados como estão: img/, manifest e sw.js
@@ -256,8 +272,48 @@ O PWA só funciona em `localhost` ou em HTTPS.
 
 - A busca e os filtros podem ser combinados; o resultado mostra as
   recomendações que atendem a todos eles
-- No filtro de tags do catálogo, aparecem apenas as recomendações que têm todas
-  as tags marcadas
+- No filtro de tags do catálogo, aparecem as recomendações que têm **qualquer
+  uma** das tags marcadas (lógica "OU")
+- "Limpar filtros" tira os filtros, mas mantém o termo de busca
+
+**Reportes**
+
+- Qualquer pessoa pode reportar, sem conta e sem informar nome ou e-mail
+- É preciso marcar pelo menos um aspecto; "Outro" e "Título ou descrição"
+  exigem comentário (até 500 caracteres)
+- Sugestões são opcionais; uma sugestão igual ao valor atual é descartada, e as
+  tags sugeridas precisam ser da categoria sugerida (ou da atual)
+- Nenhum reporte muda a recomendação sozinho: quem decide é a equipe
+- Professores e bolsistas podem ver e tratar os reportes
+- Excluir uma recomendação apaga os reportes dela
+
+**Proteção contra flood de reportes**
+
+- Até 5 reportes por hora por IP (contador em memória) e 20 por dia (no banco)
+- O mesmo IP só conta uma vez por recomendação a cada 24 horas
+- Campo escondido e tempo mínimo de preenchimento (2,5 s) contra robôs
+- Envios ignorados recebem a mesma resposta de sucesso, para quem tenta abusar
+  não perceber
+- O IP não é guardado: só um hash (HMAC-SHA256 com o `SESSION_SECRET`)
+- A tela Reportes agrupa por recomendação: um flood vira uma linha com
+  contagem alta, e não centenas de itens
+
+**Teste automático dos links**
+
+- Quando alguém reporta o link, o servidor testa o link antes de responder
+  (até 8 segundos) e mostra o resultado na tela Reportes
+- Toda segunda-feira, entre 6h e 7h (horário de Brasília), a Vercel testa
+  todos os links e cria um reporte automático para cada link quebrado (sem
+  repetir enquanto houver um aberto). Ver "Verificação semanal dos links" em
+  Publicação
+- `npm run verificar-links` faz o mesmo na hora, no seu computador (com a
+  `DATABASE_URL` do banco que quiser verificar)
+- "Quebrado" = página inexistente (404, 410), erro do servidor (5xx) ou domínio
+  inexistente; sites que bloqueiam robôs (401, 403, 429) ficam como "não
+  confirmado"
+- O servidor só acessa endereços `http(s)` públicos: nomes que apontam para a
+  rede interna (localhost, 10.x, 192.168.x, 169.254.x...) são recusados no
+  momento da conexão, contra ataques de SSRF
 
 ## Decisões do projeto
 
@@ -275,9 +331,9 @@ O PWA só funciona em `localhost` ou em HTTPS.
 
 ## Banco de dados
 
-7 tabelas: `administrador`, `tipo`, `categoria`, `nivel`, `tag`, `card` e
-`card_tag` (mais a tabela `session`, criada automaticamente pela biblioteca de
-sessões).
+9 tabelas: `administrador`, `tipo`, `categoria`, `nivel`, `tag`, `card`,
+`card_tag`, `reporte` e `reporte_item` (mais a tabela `session`, criada
+automaticamente pela biblioteca de sessões).
 
 ### Operações SQL da aplicação
 
@@ -299,6 +355,10 @@ sessões).
 | `DELETE` | Exclusão de recomendação              | `routes/cards.js`                    |
 | `DELETE` | Troca das tags na edição (`card_tag`) | `routes/cards.js`                    |
 | `DELETE` | Encerramento de sessões               | `routes/auth.js`, `routes/contas.js` |
+| `INSERT` | Reporte e seus aspectos               | `routes/reportes.js`                 |
+| `SELECT` | Lista agrupada e resumo dos reportes  | `routes/reportes.js`                 |
+| `UPDATE` | Analisar, resolver ou descartar       | `routes/reportes.js`                 |
+| `INSERT` | Reporte automático de link quebrado   | `utils/verificarTodosLinks.js`       |
 
 ## Limitações conhecidas
 
@@ -307,6 +367,12 @@ sessões).
 - Em redes compartilhadas (como a da universidade), várias pessoas usam o mesmo
   IP; erros de outras pessoas podem bloquear o login por até 5 minutos
 - A disponibilidade dos links depende dos sites de origem
+- O teste automático de links não acerta sempre: alguns sites bloqueiam
+  robôs (fica "não confirmado") e um site fora do ar por alguns minutos aparece
+  como quebrado
+- O limite de 5 reportes por hora fica na memória: zera quando o servidor
+  reinicia e, em hospedagens sem servidor fixo (como a Vercel), vale por
+  instância; o limite diário e a regra de 24 horas ficam no banco e valem sempre
 - A troca da senha provisória no primeiro acesso é uma orientação, e não é
   obrigatória pelo sistema
 - As telas administrativas fazem parte do mesmo aplicativo React: sem login,
@@ -323,12 +389,42 @@ inicie o servidor com `npm start`. Ajustes necessários antes de publicar:
 1. No `server.js`, ativar `app.set("trust proxy", 1)`
 2. No cookie da sessão, usar `secure: true` (exige HTTPS)
 3. Configurar na hospedagem as variáveis `DATABASE_URL` e `SESSION_SECRET`
-4. No banco de produção, rodar somente `01_schema.sql` e `02_seed.sql`
+4. No banco de produção, rodar somente `01_schema.sql`, `02_seed.sql` e
+   `04_reportes.sql`
 5. Criar a conta do professor rodando `scripts/criar_admin.js` com a
    `DATABASE_URL` do banco de produção, e entregar a senha provisória ao
    professor por um canal seguro
 6. Usar, no banco de produção, um usuário próprio da aplicação, com permissão
    apenas no banco do projeto
+7. Configurar na hospedagem a variável `CRON_SECRET` (ver abaixo)
+
+### Verificação semanal dos links (Cron Job da Vercel)
+
+O `vercel.json` agenda a chamada de `GET /cron/verificar-links` toda
+segunda-feira às 9h UTC (6h em Brasília; no plano gratuito, a Vercel dispara
+em algum momento dentro dessa hora). A rota está em `src/routes/cron.js`.
+
+1. Na Vercel, abrir o projeto > Settings > Environment Variables e criar
+   `CRON_SECRET` no ambiente Production, com uma sequência aleatória de pelo
+   menos 16 letras e números (sem espaços)
+2. Fazer um novo deploy (a variável só vale a partir do próximo deploy)
+3. Conferir em Observability > Schedules > Cron Jobs: o agendamento aparece
+   ali, com os botões para rodar na hora (Run) e ver o resultado (View Logs)
+
+Detalhes:
+
+- A Vercel envia o cabeçalho `Authorization: Bearer <CRON_SECRET>`. Sem ele,
+  ou sem a variável configurada, a rota responde 401
+- Só roda no deploy de produção (branch `main`), nunca nas prévias
+- A função pode durar até 300 segundos (limite do plano gratuito). Depois de
+  240 segundos, a verificação para de começar testes novos; a resposta informa
+  quantos links ficaram sem testar (`naoVerificados`). Os links são testados em
+  ordem aleatória, então os que ficarem de fora numa semana entram na outra
+- A Vercel não repete a chamada se ela falhar; a próxima tentativa é na semana
+  seguinte
+- Para mudar o dia ou a hora, altere `schedule` no `vercel.json` (formato cron,
+  sempre em UTC) e faça um novo deploy. No plano gratuito, o mínimo é uma vez
+  por dia
 
 ## Melhorias futuras
 
