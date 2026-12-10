@@ -1007,6 +1007,61 @@ body:has(#lista_cards) #filtros {
   display: none;
 }
 
+/* Paginação do catálogo: Anterior, números e Próxima */
+#paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-3);
+  margin: var(--espaco-8) 0 var(--espaco-4);
+}
+
+#paginacao ol {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#paginacao button:disabled {
+  cursor: default;
+  box-shadow: none;
+}
+
+#paginacao [aria-current="page"] {
+  color: var(--cor-texto-sobre-marca);
+  background: var(--cor-fundo-marca);
+  cursor: default;
+}
+
+#paginacao [aria-current="page"]:hover,
+#paginacao [aria-current="page"]:active {
+  transform: none;
+  box-shadow: var(--sombra-3);
+}
+
+.paginacao-reticencias {
+  min-width: 24px;
+  text-align: center;
+  color: var(--cor-texto-secundario);
+}
+
+.paginacao-posicao {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+/* A contagem recebe o foco ao trocar de página, sem contorno de foco visível */
+#contagem:focus {
+  outline: none;
+}
+
 /* Modal de detalhes */
 #detalhes {
   width: calc(100% - 32px);
@@ -2034,6 +2089,31 @@ body:has(#contagem_reportes) .link-voltar {
 }
 
 @media (max-width: 640px) {
+  /* Paginação: Anterior e Próxima nas pontas, números na linha de baixo */
+  #paginacao {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--espaco-3) var(--espaco-2);
+  }
+
+  #paginacao ol {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  #paginacao ol button {
+    min-width: 44px;
+    height: 44px;
+    padding: var(--espaco-1);
+  }
+
+  .paginacao-posicao {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
   body {
     padding: 0 var(--espaco-4) 48px;
   }

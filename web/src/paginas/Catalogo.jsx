@@ -16,6 +16,9 @@ import {
   semAcentos,
 } from "../util.js";
 
+// Quantos cards por página. 12 divide certinho em 1, 2, 3 ou 4 colunas.
+const POR_PAGINA = 12;
+
 const FILTROS_VAZIOS = {
   tipoId: "",
   categoriaId: "",
@@ -33,6 +36,8 @@ export default function Catalogo() {
   const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
   const [selecionado, setSelecionado] = useState(null);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const [pagina, setPagina] = useState(1);
+  const contagemRef = useRef(null);
   const tagsDaCategoria = useTagsDaCategoria(filtros.categoriaId);
 
   useEffect(() => {
@@ -58,6 +63,27 @@ export default function Catalogo() {
           filtros.tags.some((id) => card.tags.some((tag) => tag.id === id))),
     );
   }, [cards, busca, filtros]);
+
+  // Mudou a busca ou um filtro: a lista é outra, então volta para a página 1.
+  useEffect(() => {
+    setPagina(1);
+  }, [busca, filtros]);
+
+  const totalPaginas = Math.max(1, Math.ceil(visiveis.length / POR_PAGINA));
+  // Se a lista encolheu (ex.: uma recomendação saiu), não fica numa página vazia.
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const inicio = (paginaAtual - 1) * POR_PAGINA;
+  const daPagina = visiveis.slice(inicio, inicio + POR_PAGINA);
+
+  // Troca de página: leva a pessoa (e o foco do teclado) para o topo da lista.
+  function irParaPagina(numero) {
+    setPagina(numero);
+    const contagem = contagemRef.current;
+    if (!contagem) return;
+    const semMovimento = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    contagem.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth", block: "start" });
+    contagem.focus({ preventScroll: true });
+  }
 
   function alterarFiltro(evento) {
     const { name, value } = evento.target;
@@ -103,13 +129,16 @@ export default function Catalogo() {
       </div>
     );
   else
-    lista = visiveis.map((card) => (
+    lista = daPagina.map((card) => (
       <CardRecomendacao key={card.id} card={card} aoAbrir={setSelecionado} />
     ));
 
+  const total = `${visiveis.length} ${visiveis.length === 1 ? "recomendação" : "recomendações"}`;
   const contagem =
     cards && visiveis.length > 0
-      ? `${visiveis.length} ${visiveis.length === 1 ? "recomendação" : "recomendações"} (Mais recentes)`
+      ? totalPaginas > 1
+        ? `${inicio + 1}–${inicio + daPagina.length} de ${total} (Mais recentes)`
+        : `${total} (Mais recentes)`
       : "";
 
   // Quantos dos filtros escondidos no painel estão ativos.
@@ -251,9 +280,15 @@ export default function Catalogo() {
 
       {resumoFiltros && <p id="resumo_filtros">{resumoFiltros}</p>}
 
-      <p id="contagem">{contagem}</p>
+      <p id="contagem" ref={contagemRef} tabIndex={-1}>
+        {contagem}
+      </p>
 
       <div id="lista_cards">{lista}</div>
+
+      {cards && totalPaginas > 1 && (
+        <Paginacao atual={paginaAtual} total={totalPaginas} aoMudar={irParaPagina} />
+      )}
 
       <Detalhes card={selecionado} aoFechar={() => setSelecionado(null)} />
 
@@ -261,6 +296,64 @@ export default function Catalogo() {
         <Link to="/painel">Acesso da equipe</Link>
       </footer>
     </>
+  );
+}
+
+// Números que aparecem na paginação. Com muitas páginas, mostra a primeira,
+// a última e as vizinhas da atual, com "…" no meio. Ex.: 1 … 4 5 6 … 10
+function numerosDaPaginacao(atual, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  if (atual <= 4) return [1, 2, 3, 4, 5, "…", total];
+  if (atual >= total - 3) return [1, "…", total - 4, total - 3, total - 2, total - 1, total];
+  return [1, "…", atual - 1, atual, atual + 1, "…", total];
+}
+
+function Paginacao({ atual, total, aoMudar }) {
+  return (
+    <nav id="paginacao" aria-label="Páginas do catálogo">
+      <button
+        type="button"
+        className="paginacao-seta"
+        onClick={() => aoMudar(atual - 1)}
+        disabled={atual === 1}
+      >
+        Anterior
+      </button>
+
+      <ol>
+        {numerosDaPaginacao(atual, total).map((numero, i) =>
+          numero === "…" ? (
+            <li key={`reticencias-${i}`} className="paginacao-reticencias" aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li key={numero}>
+              <button
+                type="button"
+                aria-label={`Página ${numero}`}
+                aria-current={numero === atual ? "page" : undefined}
+                onClick={() => numero !== atual && aoMudar(numero)}
+              >
+                {numero}
+              </button>
+            </li>
+          ),
+        )}
+      </ol>
+
+      <button
+        type="button"
+        className="paginacao-seta"
+        onClick={() => aoMudar(atual + 1)}
+        disabled={atual === total}
+      >
+        Próxima
+      </button>
+
+      <p className="paginacao-posicao">
+        Página {atual} de {total}
+      </p>
+    </nav>
   );
 }
 
