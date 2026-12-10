@@ -6,7 +6,6 @@ import ListaTags from "../componentes/ListaTags.jsx";
 import Opcoes from "../componentes/Opcoes.jsx";
 import { useOpcoes, useTagsDaCategoria } from "../hooks/useOpcoes.js";
 import { useTitulo } from "../hooks/useTitulo.js";
-import { Link } from "../roteador.jsx";
 import {
   classificacao,
   formatarData,
@@ -292,9 +291,7 @@ export default function Catalogo() {
 
       <Detalhes card={selecionado} aoFechar={() => setSelecionado(null)} />
 
-      <footer>
-        <Link to="/painel">Acesso da equipe</Link>
-      </footer>
+      <footer></footer>
     </>
   );
 }
