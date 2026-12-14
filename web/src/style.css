@@ -1289,7 +1289,7 @@ td:last-child button:hover {
 
 /* Excluir e Desativar = Perigo */
 #tabela_cards td:last-child button,
-#tabela_contas td:last-child button:first-child {
+#tabela_contas .botao-desativar {
   color: var(--cor-texto-erro);
 }
 
@@ -2605,4 +2605,11 @@ body:has(.convite-instalar) {
   .convite-instalar {
     display: none;
   }
+}
+
+/* Janela "Editar conta" (/contas) */
+.campos-edicao-conta {
+  display: grid;
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-6);
 }
