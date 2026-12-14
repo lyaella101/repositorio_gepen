@@ -2337,3 +2337,127 @@ body:has(#contagem_reportes) .link-voltar {
     padding: var(--espaco-6) var(--espaco-5);
   }
 }
+
+/* =========================================================
+   RODAPÉ (todas as páginas)
+   GEPEN e contatos, equipe, disciplina e instituições.
+   ========================================================= */
+body:has(.rodape) {
+  padding-bottom: 0;
+}
+
+.rodape {
+  margin: 64px calc(50% - 50vw) 0;
+  padding: var(--espaco-8) max(var(--espaco-8), calc((100vw - 1200px) / 2)) var(--espaco-6);
+  color: var(--cor-texto-principal);
+  background: var(--cor-fundo-sutil);
+  border-top: 3px solid var(--cor-borda-padrao);
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+}
+
+.rodape h2 {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 24px;
+}
+
+.rodape p {
+  margin: 0 0 var(--espaco-2);
+}
+
+.rodape ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rodape a {
+  color: var(--cor-texto-link);
+  font-weight: 700;
+}
+
+.rodape-colunas {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.4fr;
+  gap: var(--espaco-8);
+}
+
+.rodape-gepen {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+}
+
+.rodape-gepen img {
+  flex: none;
+}
+
+.rodape-gepen h2 {
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 28px;
+  margin-bottom: 0;
+}
+
+.rodape-contatos li + li {
+  margin-top: var(--espaco-1);
+}
+
+.rodape-instituicoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4) var(--espaco-8);
+  margin-top: var(--espaco-8);
+  padding-top: var(--espaco-6);
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+.rodape-instituicoes ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-8);
+}
+
+.rodape-instituicoes img {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+
+.rodape-instituicoes p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 1023px) {
+  .rodape-colunas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .rodape-gepen {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .rodape {
+    padding: var(--espaco-6) var(--espaco-4);
+  }
+
+  .rodape-colunas {
+    grid-template-columns: 1fr;
+    gap: var(--espaco-6);
+  }
+
+  .rodape-instituicoes img {
+    height: 36px;
+  }
+}

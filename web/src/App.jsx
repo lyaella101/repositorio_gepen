@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import Rodape from "./componentes/Rodape.jsx";
 import Catalogo from "./paginas/Catalogo.jsx";
 import Contas from "./paginas/Contas.jsx";
 import EditarRecomendacao from "./paginas/EditarRecomendacao.jsx";
@@ -41,6 +42,16 @@ function enderecoAntigo(caminho, busca) {
 }
 
 export default function App() {
+  return (
+    <>
+      <Tela />
+      <Rodape />
+    </>
+  );
+}
+
+// Escolhe a tela pelo endereço.
+function Tela() {
   const { caminho, busca } = useLocalizacao();
   const novoEndereco = enderecoAntigo(caminho, busca);
 
@@ -53,9 +64,9 @@ export default function App() {
   for (const rota of ROTAS) {
     const parametros = combinar(rota.caminho, caminho);
     if (parametros) {
-      const Tela = rota.tela;
+      const Pagina = rota.tela;
       // "key" recria a tela ao trocar de endereço (ex.: editar outra recomendação).
-      return <Tela key={caminho} {...parametros} />;
+      return <Pagina key={caminho} {...parametros} />;
     }
   }
   return <NaoEncontrada />;
