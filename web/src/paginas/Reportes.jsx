@@ -3,7 +3,7 @@ import { requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
 import Confirmacao from "../componentes/Confirmacao.jsx";
 import Mensagem from "../componentes/Mensagem.jsx";
-import ResumoReporte from "../componentes/ResumoReporte.jsx";
+import ResumoReporte, { problemasDoReporte } from "../componentes/ResumoReporte.jsx";
 import { atualizarResumoReportes } from "../hooks/useResumoReportes.js";
 import { useSessao } from "../hooks/useSessao.js";
 import { useTitulo } from "../hooks/useTitulo.js";
@@ -127,9 +127,8 @@ export default function Reportes() {
           </Link>
           <h1>Reportes</h1>
           <p>
-            Problemas que estudantes apontaram nas recomendações. Nada muda
-            sozinho: confira, edite a recomendação se for o caso e marque como
-            resolvido.
+            Problemas que estudantes apontaram nas recomendações. Confira, edite
+            a recomendação se for o caso e marque como resolvido.
           </p>
 
           <div className="abas-reportes" role="group" aria-label="Mostrar reportes">
@@ -204,80 +203,114 @@ export default function Reportes() {
 function GrupoReporte({ grupo, aberto, destacado, aoAnalisar, aoResolver, aoDescartar }) {
   const { card } = grupo;
   const tituloId = `reporte_titulo_${card.id}`;
+  const detalhesId = `reporte_detalhes_${card.id}`;
   const ultimo = grupo.reportes[0];
+  const [detalhesAbertos, setDetalhesAbertos] = useState(destacado);
+  const situacoes = Object.entries(grupo.situacoes);
+  const classes = ["grupo-reporte"];
+  if (destacado) classes.push("destacado");
+  if (detalhesAbertos) classes.push("detalhes-abertos");
 
   return (
-    <li
-      id={`reporte_card_${card.id}`}
-      className={destacado ? "grupo-reporte destacado" : "grupo-reporte"}
-      aria-labelledby={tituloId}
-    >
+    <li id={`reporte_card_${card.id}`} className={classes.join(" ")} aria-labelledby={tituloId}>
       <div className="grupo-reporte-topo">
-        <h2 id={tituloId}>
-          <a href={card.url} target="_blank" rel="noopener noreferrer">
-            {card.titulo}
-            <span className="visualmente-oculto"> (abre em nova aba)</span>
-          </a>
-        </h2>
-        <span className="contador-reportes">
-          {grupo.total} {grupo.total === 1 ? "reporte" : "reportes"}
-        </span>
-      </div>
-
-      <p className="classificacao-atual">
-        Atual: {card.tipo} · {card.categoria} · {card.nivel} · {card.idioma}
-        {card.tags.length > 0 && ` · Tags: ${card.tags.join(", ")}`}
-      </p>
-
-      <ResumoReporte grupo={grupo} />
-
-      <p className="datas-reporte">
-        {aberto ? (
-          <>
-            Último reporte em {formatarData(grupo.ultimoEm)}
-            {Object.entries(grupo.situacoes).map(([situacao, total]) => (
-              <span key={situacao} className={`etiqueta-situacao situacao-${situacao}`}>
-                {NOMES_SITUACAO[situacao]}: {total}
+        <div className="grupo-reporte-identificacao">
+          <h2 id={tituloId}>
+            <a href={card.url} target="_blank" rel="noopener noreferrer">
+              {card.titulo}
+              <span className="visualmente-oculto"> (abre em nova aba)</span>
+            </a>
+          </h2>
+          <p className="situacao-reporte">
+            {aberto ? (
+              situacoes.map(([situacao, total]) => (
+                <span key={situacao} className={`etiqueta-situacao situacao-${situacao}`}>
+                  {NOMES_SITUACAO[situacao]}
+                  {situacoes.length > 1 && `: ${total}`}
+                </span>
+              ))
+            ) : (
+              <span className={`etiqueta-situacao situacao-${ultimo.situacao}`}>
+                {NOMES_SITUACAO[ultimo.situacao]}
               </span>
-            ))}
+            )}
             {grupo.automatico && (
               <span className="etiqueta-situacao situacao-automatico">
                 Verificação automática
               </span>
             )}
-          </>
-        ) : (
-          <>
-            <span className={`etiqueta-situacao situacao-${ultimo.situacao}`}>
-              {NOMES_SITUACAO[ultimo.situacao]}
+            <span>
+              {grupo.total} {grupo.total === 1 ? "reporte" : "reportes"}
             </span>
-            {ultimo.tratadoEm && ` em ${formatarData(ultimo.tratadoEm)}`}
-            {ultimo.tratadoPor && ` por ${ultimo.tratadoPor}`}
-            {ultimo.motivoDescarte && ` · Motivo: ${ultimo.motivoDescarte}`}
-          </>
+          </p>
+        </div>
+
+        {aberto && (
+          <div className="acoes-rapidas-reporte">
+            <Link to={`/painel/editar/${card.id}`} className="botao-icone icone-editar">
+              <span className="visualmente-oculto">Editar recomendação {card.titulo}</span>
+            </Link>
+            <button type="button" className="botao-icone icone-descartar" onClick={aoDescartar}>
+              <span className="visualmente-oculto">Descartar reportes de {card.titulo}</span>
+            </button>
+          </div>
         )}
-      </p>
+      </div>
+
+      <button
+        type="button"
+        className="alternar-detalhes"
+        aria-expanded={detalhesAbertos}
+        aria-controls={detalhesId}
+        onClick={() => setDetalhesAbertos((atual) => !atual)}
+      >
+        {detalhesAbertos ? "Ocultar detalhes" : "Ver detalhes"}
+        <span className="visualmente-oculto"> de {card.titulo}</span>
+      </button>
+
+      <ul className="etiquetas-problemas">
+        {problemasDoReporte(grupo).map(({ aspecto, rotulo, pessoas }) => (
+          <li key={aspecto}>
+            {rotulo}
+            {pessoas > 0 && ` · ${pessoas}`}
+          </li>
+        ))}
+      </ul>
+
+      <div id={detalhesId} className="detalhes-reporte">
+        <p className="classificacao-atual">
+          Atual: {card.tipo} · {card.categoria} · {card.nivel} · {card.idioma}
+          {card.tags.length > 0 && ` · Tags: ${card.tags.join(", ")}`}
+        </p>
+        <h3 className="titulo-problemas">O que foi apontado</h3>
+        <ResumoReporte grupo={grupo} />
+        <p className="datas-reporte">
+          {aberto ? (
+            <>Último reporte em {formatarData(grupo.ultimoEm)}</>
+          ) : (
+            <>
+              {NOMES_SITUACAO[ultimo.situacao]}
+              {ultimo.tratadoEm && ` em ${formatarData(ultimo.tratadoEm)}`}
+              {ultimo.tratadoPor && ` por ${ultimo.tratadoPor}`}
+              {ultimo.motivoDescarte && ` · Motivo: ${ultimo.motivoDescarte}`}
+            </>
+          )}
+        </p>
+      </div>
 
       {aberto && (
         <div className="acoes-reporte">
-          <Link to={`/painel/editar/${card.id}`}>
-            Editar recomendação
-            <span className="visualmente-oculto"> {card.titulo}</span>
-          </Link>
-          {grupo.situacoes.novo > 0 && (
-            <button type="button" onClick={aoAnalisar}>
-              Marcar em análise
-              <span className="visualmente-oculto"> {card.titulo}</span>
-            </button>
-          )}
-          <button type="button" onClick={aoResolver}>
+          <button type="button" className="botao-confirmar icone-resolver" onClick={aoResolver}>
             Resolver
             <span className="visualmente-oculto"> {card.titulo}</span>
           </button>
-          <button type="button" className="botao-descartar" onClick={aoDescartar}>
-            Descartar
-            <span className="visualmente-oculto"> {card.titulo}</span>
-          </button>
+          {grupo.situacoes.novo > 0 && (
+            <button type="button" className="icone-analisar" onClick={aoAnalisar}>
+              <span className="rotulo-desktop">Marcar em análise</span>
+              <span className="rotulo-celular-reporte">Em análise</span>
+              <span className="visualmente-oculto"> {card.titulo}</span>
+            </button>
+          )}
         </div>
       )}
     </li>

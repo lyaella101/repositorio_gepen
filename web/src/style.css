@@ -1857,6 +1857,10 @@ fieldset.sugestao-reporte legend {
   gap: var(--espaco-3);
 }
 
+.grupo-reporte-identificacao {
+  min-width: 0;
+}
+
 .grupo-reporte h2 {
   margin: 0;
   font-family: var(--fonte-texto);
@@ -1868,93 +1872,222 @@ fieldset.sugestao-reporte legend {
   color: var(--cor-texto-principal);
 }
 
-.contador-reportes {
+.situacao-reporte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: var(--espaco-1) 0 0;
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.situacao-reporte .etiqueta-situacao {
+  border: 1px solid var(--cor-borda-padrao);
+}
+
+/* Editar e descartar: botões de ícone redondos (40px), como no Figma.
+   O texto continua no HTML, para leitores de tela. */
+.acoes-rapidas-reporte {
+  display: flex;
   flex: none;
-  padding: 2px var(--espaco-3);
-  font-weight: 700;
+  gap: var(--espaco-1);
+}
+
+.botao-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--cor-texto-principal);
+  background: var(--cor-fundo-marca-sutil);
+  border: none;
+  border-radius: var(--raio-total);
+  box-shadow: none;
+}
+
+.botao-icone:hover,
+.botao-icone:active {
+  transform: none;
+  box-shadow: none;
+  background: #f8c9c5;
+}
+
+.botao-icone::before,
+.acoes-reporte button::before {
+  content: "";
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: var(--icone) center / contain no-repeat;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.icone-editar::before {
+  --icone: url("/img/icones/lapis.svg");
+}
+
+.icone-descartar::before {
+  --icone: url("/img/icones/lixeira.svg");
+}
+
+.icone-resolver::before {
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17L4 12'/%3E%3C/svg%3E");
+}
+
+.icone-analisar::before {
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6V12L16 14M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z'/%3E%3C/svg%3E");
+}
+
+/* "Ver detalhes": só no celular. No desktop os detalhes ficam sempre à vista. */
+.alternar-detalhes,
+.etiquetas-problemas,
+.rotulo-celular-reporte {
+  display: none;
+}
+
+.alternar-detalhes {
+  gap: var(--espaco-1);
+  height: auto;
+  min-height: 24px;
+  margin-top: var(--espaco-3);
+  padding: 0;
   font-size: 14px;
-  color: var(--cor-texto-erro);
-  background: var(--cor-fundo-erro);
+  line-height: 20px;
+  color: var(--cor-texto-marca);
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.alternar-detalhes:hover,
+.alternar-detalhes:active {
+  transform: none;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+.alternar-detalhes::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: url("/img/icones/seta-baixo.svg") center / contain no-repeat;
+  mask: url("/img/icones/seta-baixo.svg") center / contain no-repeat;
+}
+
+.alternar-detalhes[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+.etiquetas-problemas {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etiquetas-problemas li {
+  padding: 2px var(--espaco-2);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 16px;
+  background: var(--cor-fundo-neutro);
+  border: 1px solid var(--cor-borda-padrao);
   border-radius: var(--raio-total);
 }
 
 .classificacao-atual {
-  margin: var(--espaco-1) 0 var(--espaco-3);
+  margin: var(--espaco-3) 0;
   font-size: 14px;
   color: var(--cor-texto-secundario);
 }
 
-.aspectos-reportados {
-  display: flex;
-  flex-direction: column;
+.titulo-problemas {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-texto);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
+}
+
+/* Problemas apontados: uma caixa por campo */
+.problemas-reporte {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: var(--espaco-2);
   margin: 0 0 var(--espaco-3);
   padding: 0;
   list-style: none;
 }
 
-.aspectos-reportados li {
-  padding: var(--espaco-2) var(--espaco-3);
+.problemas-reporte li {
+  padding: var(--espaco-3);
+  font-size: 14px;
+  line-height: 20px;
   background: var(--cor-fundo-sutil);
   border-radius: var(--raio-md);
 }
 
-.contagem-aspecto {
-  font-size: 14px;
-  color: var(--cor-texto-secundario);
-}
-
-.sugestoes-aspecto {
-  display: block;
-  font-size: 14px;
+.problemas-reporte p {
+  margin: 0;
   overflow-wrap: anywhere;
 }
 
-.teste-link {
-  margin: 0 0 var(--espaco-3);
-  padding: var(--espaco-2) var(--espaco-3);
-  font-size: 14px;
-  border-radius: var(--raio-md);
+.problema-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin-bottom: 2px;
+}
+
+.contagem-aspecto {
+  flex: none;
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.sugestao-problema {
+  color: var(--cor-texto-marca);
 }
 
 .teste-link-quebrado {
   color: var(--cor-texto-erro);
-  background: var(--cor-fundo-erro);
 }
 
 .teste-link-ok {
   color: var(--cor-texto-sucesso);
-  background: var(--cor-fundo-sucesso);
 }
 
-.teste-link-indeterminado {
-  background: var(--cor-fundo-neutro);
-}
-
-.comentarios-reporte h4 {
+.comentarios-reporte h3 {
   margin: 0 0 var(--espaco-1);
-  font-size: 14px;
+  font-family: var(--fonte-texto);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
 }
 
 .comentarios-reporte ul {
   margin: 0 0 var(--espaco-3);
-  padding-left: var(--espaco-5);
+  padding: 0;
   font-size: 14px;
+  list-style: none;
 }
 
 .data-comentario,
 .mais-comentarios {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--cor-texto-secundario);
 }
 
 .datas-reporte {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-2);
-  margin: 0 0 var(--espaco-3);
-  font-size: 14px;
+  margin: 0;
+  font-size: 12px;
   color: var(--cor-texto-secundario);
 }
 
@@ -1986,17 +2119,67 @@ fieldset.sugestao-reporte legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--espaco-3);
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-3);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda-padrao);
 }
 
-.acoes-reporte button {
-  height: 40px;
-  font-size: 14px;
-  box-shadow: var(--sombra-2);
+/* Celular: card fechado com os problemas em etiquetas; "Ver detalhes"
+   abre as caixas. "Em análise" e "Resolver" dividem a linha. */
+@media (max-width: 640px) {
+  .alternar-detalhes {
+    display: inline-flex;
+  }
+
+  .grupo-reporte:not(.detalhes-abertos) .detalhes-reporte {
+    display: none;
+  }
+
+  .grupo-reporte:not(.detalhes-abertos) .etiquetas-problemas {
+    display: flex;
+  }
+
+  .detalhes-reporte {
+    margin-top: var(--espaco-3);
+  }
+
+  .classificacao-atual,
+  .titulo-problemas,
+  .rotulo-desktop,
+  .acoes-reporte button::before {
+    display: none;
+  }
+
+  .rotulo-celular-reporte {
+    display: inline;
+  }
+
+  .acoes-reporte .icone-resolver::before {
+    display: block;
+  }
+
+  .acoes-reporte button {
+    flex: 1 1 0;
+  }
+
+  .acoes-reporte .icone-analisar {
+    order: -1;
+  }
 }
 
-.acoes-reporte .botao-descartar {
-  color: var(--cor-texto-erro);
+/* Computador: dois cards por linha */
+@media (min-width: 1024px) {
+  .lista-reportes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-6);
+    align-items: start;
+  }
+
+  .lista-reportes .grupo-reporte {
+    margin-bottom: 0;
+  }
 }
 
 .estado-lista {
@@ -2019,7 +2202,7 @@ fieldset.sugestao-reporte legend {
   font-size: 18px;
 }
 
-#reportes_da_recomendacao .aspectos-reportados li {
+#reportes_da_recomendacao .problemas-reporte li {
   background: var(--cor-fundo-superficie);
 }
 
