@@ -23,6 +23,7 @@ export default function VoltarComAviso({ to, pendente, children }) {
         titulo="Descartar alterações?"
         textoConfirmar="Descartar"
         textoCancelar="Continuar editando"
+        precisaConexao={false}
         aoConfirmar={() => {
           setPerguntando(false);
           navegar(to);

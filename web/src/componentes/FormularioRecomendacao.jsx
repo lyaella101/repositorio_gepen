@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useConexao } from "../hooks/useConexao.js";
 import { useOpcoes, useTagsDaCategoria } from "../hooks/useOpcoes.js";
+import { NotaSemConexao } from "./AvisoOffline.jsx";
 import { IDIOMAS } from "../util.js";
 import { semErro, validarFormulario } from "../validacao.js";
 import ErroCampo from "./ErroCampo.jsx";
@@ -32,6 +34,7 @@ export default function FormularioRecomendacao({
   const [dados, setDados] = useState(inicial);
   const [erros, setErros] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const online = useConexao();
   const tagsDaCategoria = useTagsDaCategoria(dados.categoriaId);
   // Últimos dados salvos (ou os iniciais): diferente deles = alterações pendentes.
   const [salvos, setSalvos] = useState(inicial);
@@ -260,7 +263,8 @@ export default function FormularioRecomendacao({
         />
       </label>
 
-      <button type="submit" disabled={enviando}>
+      {!online && <NotaSemConexao />}
+      <button type="submit" disabled={enviando || !online}>
         {enviando ? "Salvando..." : "Salvar recomendação"}
       </button>
     </form>

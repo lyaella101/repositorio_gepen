@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
 import Confirmacao from "../componentes/Confirmacao.jsx";
+import { NotaSemConexao } from "../componentes/AvisoOffline.jsx";
+import { useConexao } from "../hooks/useConexao.js";
 import ErroCampo from "../componentes/ErroCampo.jsx";
 import Mensagem from "../componentes/Mensagem.jsx";
 import { useTitulo } from "../hooks/useTitulo.js";
@@ -33,6 +35,7 @@ export default function Contas() {
   const [busca, setBusca] = useState("");
   const [copiada, setCopiada] = useState(false);
   const [edicao, setEdicao] = useState(null); // { conta, nome, email }
+  const online = useConexao();
   const [errosEdicao, setErrosEdicao] = useState({});
 
   // Busca por nome ou e-mail, sem diferenciar acentos e maiúsculas.
@@ -314,7 +317,10 @@ export default function Contas() {
                 </select>
                 <ErroCampo id="erro_papel" mensagem={erros.papel} />
               </label>
-              <button type="submit">Criar conta</button>
+              <button type="submit" disabled={!online}>
+                Criar conta
+              </button>
+              {!online && <NotaSemConexao />}
             </form>
 
             {senhaCriada && (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { requisitar } from "../api.js";
+import AvisoOffline from "./AvisoOffline.jsx";
 import { useResumoReportes } from "../hooks/useResumoReportes.js";
 import { useSessao } from "../hooks/useSessao.js";
 import { Link, navegar, useLocalizacao } from "../roteador.jsx";
@@ -10,6 +11,7 @@ import { Link, navegar, useLocalizacao } from "../roteador.jsx";
 // está logado continua vendo a navegação da área administrativa.
 export default function Cabecalho({ area = "publica" }) {
   return (
+    <>
     <header className="cabecalho">
       <a href="#conteudo" className="pular-conteudo" onClick={pularParaConteudo}>
         Pular para o conteúdo
@@ -21,6 +23,8 @@ export default function Cabecalho({ area = "publica" }) {
 
       {area === "admin" ? <CabecalhoAdmin /> : <CabecalhoPublico />}
     </header>
+    <AvisoOffline />
+    </>
   );
 }
 

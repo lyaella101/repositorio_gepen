@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
+import { useConexao } from "../hooks/useConexao.js";
+import { NotaSemConexao } from "./AvisoOffline.jsx";
 
 export default function Confirmacao({
   aberta,
@@ -11,8 +13,13 @@ export default function Confirmacao({
   aoConfirmar,
   aoCancelar,
   perigo = true, // false para ações que não apagam nada (ex.: "Resolver")
+  precisaConexao = true, // false quando confirmar não fala com o servidor
 }) {
   const janela = useRef(null);
+  // Id próprio: uma tela pode ter mais de uma janela de confirmação.
+  const idTitulo = useId();
+  const online = useConexao();
+  const bloqueada = precisaConexao && !online;
 
   useEffect(() => {
     const dialogo = janela.current;
@@ -24,7 +31,7 @@ export default function Confirmacao({
     <dialog
       ref={janela}
       className="confirmacao"
-      aria-labelledby="confirmacao_titulo"
+      aria-labelledby={idTitulo}
       onClose={aoCancelar}
       onCancel={(evento) => {
         if (processando) evento.preventDefault();
@@ -33,8 +40,9 @@ export default function Confirmacao({
         if (evento.target === janela.current && !processando) janela.current.close();
       }}
     >
-      <h2 id="confirmacao_titulo">{titulo}</h2>
+      <h2 id={idTitulo}>{titulo}</h2>
       {children}
+      {bloqueada && <NotaSemConexao />}
 
       <div className="confirmacao-acoes">
         <button type="button" disabled={processando} onClick={() => janela.current.close()}>
@@ -43,7 +51,7 @@ export default function Confirmacao({
         <button
           type="button"
           className={perigo ? "botao-perigo" : "botao-confirmar"}
-          disabled={processando}
+          disabled={processando || bloqueada}
           onClick={aoConfirmar}
         >
           {processando ? textoProcessando : textoConfirmar}
