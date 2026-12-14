@@ -22,10 +22,12 @@ export default function Login() {
     if (erro) campoEmail.current?.focus();
   }, [erro]);
 
+  // Quem já está logado vai direto para o painel. /sessao responde mesmo sem
+  // login (com usuario: null), sem gerar erro 401 no console do navegador.
   useEffect(() => {
-    fetch("/admin/eu")
-      .then((resposta) => {
-        if (resposta.ok) navegar("/painel", { substituir: true });
+    requisitar("/sessao")
+      .then(({ ok, dados }) => {
+        if (ok && dados?.usuario) navegar("/painel", { substituir: true });
       })
       .catch(() => { });
   }, []);
@@ -61,63 +63,65 @@ export default function Login() {
   return (
     <>
       <Cabecalho />
-      <Link to="/" className="link-voltar">
-        Voltar ao catálogo
-      </Link>
-      <h1>Login</h1>
-      <form id="formulario-login" method="POST" action="/login" noValidate onSubmit={entrar}>
-        <p id="error-message" role="alert">
-          {erro}
-        </p>
-        <label>
-          E-mail
-          <input
-            type="email"
-            name="email"
-            required
-            autoComplete="username"
-            ref={campoEmail}
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              setErros((atuais) => semErro(atuais, "email"));
-            }}
-            {...atributosDeErro(erros, "email")}
-          />
-          <ErroCampo id="erro_email" mensagem={erros.email} />
-        </label>
-        <label>
-          Senha
-          <input
-            type={mostrarSenha ? "text" : "password"}
-            name="senha"
-            required
-            autoComplete="current-password"
-            value={senha}
-            onChange={(e) => {
-              setSenha(e.target.value);
-              setErros((atuais) => semErro(atuais, "senha"));
-            }}
-            {...atributosDeErro(erros, "senha")}
-          />
-          <ErroCampo id="erro_senha" mensagem={erros.senha} />
-        </label>
-        {/* Fora do <label>, para não entrar no nome do campo de senha */}
-        <button
-          type="button"
-          className="botao-mostrar-senha"
-          aria-pressed={mostrarSenha}
-          onClick={() => setMostrarSenha((atual) => !atual)}
-        >
-          Mostrar senha
-        </button>
-        <button type="submit" disabled={enviando}>
-          {enviando ? "Entrando..." : "Entrar"}
-        </button>
-        <Link to="/esqueci-senha">
-          Esqueci minha senha
+      <main>
+        <Link to="/" className="link-voltar">
+          Voltar ao catálogo
         </Link>
-      </form>
+        <h1>Login</h1>
+        <form id="formulario-login" method="POST" action="/login" noValidate onSubmit={entrar}>
+          <p id="error-message" role="alert">
+            {erro}
+          </p>
+          <label>
+            E-mail
+            <input
+              type="email"
+              name="email"
+              required
+              autoComplete="username"
+              ref={campoEmail}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setErros((atuais) => semErro(atuais, "email"));
+              }}
+              {...atributosDeErro(erros, "email")}
+            />
+            <ErroCampo id="erro_email" mensagem={erros.email} />
+          </label>
+          <label>
+            Senha
+            <input
+              type={mostrarSenha ? "text" : "password"}
+              name="senha"
+              required
+              autoComplete="current-password"
+              value={senha}
+              onChange={(e) => {
+                setSenha(e.target.value);
+                setErros((atuais) => semErro(atuais, "senha"));
+              }}
+              {...atributosDeErro(erros, "senha")}
+            />
+            <ErroCampo id="erro_senha" mensagem={erros.senha} />
+          </label>
+          {/* Fora do <label>, para não entrar no nome do campo de senha */}
+          <button
+            type="button"
+            className="botao-mostrar-senha"
+            aria-pressed={mostrarSenha}
+            onClick={() => setMostrarSenha((atual) => !atual)}
+          >
+            Mostrar senha
+          </button>
+          <button type="submit" disabled={enviando}>
+            {enviando ? "Entrando..." : "Entrar"}
+          </button>
+          <Link to="/esqueci-senha">
+            Esqueci minha senha
+          </Link>
+        </form>
+      </main>
     </>
   );
 }

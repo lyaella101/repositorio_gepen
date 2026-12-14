@@ -14,7 +14,9 @@ import {
   formatarData,
   IDIOMAS,
   nomesDasTags,
-  semAcentos,
+  cardCombinaComBusca,
+  normalizarBusca,
+  niveisDoFiltro,
 } from "../util.js";
 
 const FILTROS_VAZIOS = {
@@ -58,11 +60,10 @@ export default function Painel() {
 
   const encontrados = useMemo(() => {
     if (!cards) return [];
-    const termo = semAcentos(filtros.busca.trim());
+    const termos = normalizarBusca(filtros.busca);
     return cards.filter(
       (card) =>
-        (semAcentos(card.titulo).includes(termo) ||
-          semAcentos(card.descricao).includes(termo)) &&
+        cardCombinaComBusca(card, termos) &&
         (!filtros.tipoId || card.tipo_id === Number(filtros.tipoId)) &&
         (!filtros.categoriaId ||
           card.categoria_id === Number(filtros.categoriaId)) &&
@@ -187,13 +188,13 @@ export default function Painel() {
             <div className="barra-filtros">
               <label className="campo-busca">
                 <span className="visualmente-oculto">
-                  Buscar pelo título ou descrição
+                  Buscar por título, descrição, tag, categoria, tipo, nível ou idioma
                 </span>
                 <input
                   type="search"
                   id="busca"
                   name="busca"
-                  placeholder="Buscar por título ou descrição"
+                  placeholder="Buscar por título, tag, nível…"
                   value={filtros.busca}
                   onChange={alterarFiltro}
                 />
@@ -254,7 +255,7 @@ export default function Painel() {
                     onChange={alterarFiltro}
                   >
                     <option value="">Todos</option>
-                    <Opcoes itens={niveis} />
+                    <Opcoes itens={niveisDoFiltro(niveis)} />
                   </select>
                 </label>
 

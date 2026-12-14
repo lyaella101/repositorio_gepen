@@ -5,6 +5,73 @@ export function semAcentos(texto) {
     .toLowerCase();
 }
 
+// ---------- Busca ----------
+// A busca procura em título, descrição, tags, categoria, tipo, nível, idioma e
+// observações. Cada palavra digitada precisa aparecer em algum desses campos
+// (não precisam estar juntas): "saudações n5" acha os cards com a tag
+// Saudações e o nível N5. Acentos e maiúsculas não importam, e o singular
+// acha o plural (e vice-versa) nos casos comuns: "saudação" acha "Saudações".
+
+// Reduz a palavra a uma forma comum ao singular e ao plural.
+// Palavras de até 3 letras ficam como estão ("as", "n5", "app").
+function radical(palavra) {
+  if (palavra.length <= 3) return palavra;
+  return palavra
+    .replace(/(oes|aes)$/, "ao") // saudações, pães → saudação, pão
+    .replace(/ais$/, "al") // gerais → geral
+    .replace(/eis$/, "el") // níveis → nível
+    .replace(/ns$/, "m") // imagens → imagem
+    .replace(/(r|z)es$/, "$1") // professores, vozes → professor, voz
+    .replace(/s$/, ""); // frases → frase
+}
+
+export function normalizarBusca(texto) {
+  return semAcentos(texto ?? "")
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean)
+    .map(radical);
+}
+
+// Texto pesquisável de cada card, calculado uma vez por card.
+const textoDoCard = new WeakMap();
+
+function textoPesquisavel(card) {
+  if (!textoDoCard.has(card)) {
+    const campos = [
+      card.titulo,
+      card.descricao,
+      card.categoria,
+      card.tipo,
+      card.nivel,
+      card.idioma,
+      card.observacoes,
+      ...(card.tags ?? []).map((tag) => tag.nome),
+    ];
+    textoDoCard.set(card, ` ${normalizarBusca(campos.join(" ")).join(" ")} `);
+  }
+  return textoDoCard.get(card);
+}
+
+// true se o card tem todas as palavras da busca (busca vazia: todos).
+export function cardCombinaComBusca(card, termos) {
+  if (termos.length === 0) return true;
+  const texto = textoPesquisavel(card);
+  return termos.every((termo) => texto.includes(termo));
+}
+
+// ---------- Níveis nos filtros ----------
+// "Todos os Níveis" é um nível das recomendações (o material serve para
+// qualquer nível) e fica ao lado do "Todos" dos filtros, que quer dizer "sem
+// filtro". Só nos filtros, o nome ganha uma explicação para não confundir.
+// O banco e o formulário de cadastro continuam com o nome original.
+export function niveisDoFiltro(niveis) {
+  return niveis.map((nivel) =>
+    semAcentos(nivel.nome).trim() === "todos os niveis"
+      ? { ...nivel, nome: `${nivel.nome} (para qualquer nível)` }
+      : nivel,
+  );
+}
+
 export function formatarData(data) {
   return new Date(data).toLocaleDateString("pt-BR");
 }

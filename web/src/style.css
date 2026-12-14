@@ -676,7 +676,7 @@ body:has(#formulario-login) .link-voltar {
   font-weight: 700;
 }
 
-body:has(#formulario_senha) #root > a {
+body:has(#formulario_senha) :is(#root, main) > a {
   display: inline-block;
   margin-top: var(--espaco-5);
 }
@@ -1181,14 +1181,6 @@ body:has(#lista_cards) #filtros {
   background: var(--cor-texto-erro);
 }
 
-/* Rodapé "Acesso da equipe" */
-footer {
-  margin-top: 64px;
-  padding-top: var(--espaco-6);
-  text-align: center;
-  border-top: 1px solid var(--cor-borda-padrao);
-}
-
 /* =========================================================
    PAINEL ADMINISTRATIVO (/painel)
    ========================================================= */
@@ -1304,8 +1296,8 @@ td:last-child button:hover {
 /* =========================================================
    NOVA / EDITAR RECOMENDAÇÃO (/painel/nova, /painel/editar/:id)
    ========================================================= */
-body:has(#formulario_card) #root > a,
-body:has(#formulario_conta) #root > a {
+body:has(#formulario_card) :is(#root, main) > a,
+body:has(#formulario_conta) :is(#root, main) > a {
   display: inline-block;
   margin-bottom: var(--espaco-6);
 }
@@ -1428,9 +1420,9 @@ body:has(#sem_conexao) {
    ========================================================= */
 .cabecalho-acoes a::before,
 .cabecalho .cabecalho-acoes button::before,
-body:has(#formulario_card) #root > a::before,
-body:has(#formulario_conta) #root > a::before,
-body:has(#formulario_senha) #root > a::before,
+body:has(#formulario_card) :is(#root, main) > a::before,
+body:has(#formulario_conta) :is(#root, main) > a::before,
+body:has(#formulario_senha) :is(#root, main) > a::before,
 a[href="/painel/nova"]::before,
 #lista_cards article a::after,
 #fechar_detalhes::before,
@@ -1484,16 +1476,16 @@ a[href="/painel/nova"]::before,
 }
 
 /* Links "Voltar" */
-body:has(#formulario_card) #root > a,
-body:has(#formulario_conta) #root > a,
-body:has(#formulario_senha) #root > a {
+body:has(#formulario_card) :is(#root, main) > a,
+body:has(#formulario_conta) :is(#root, main) > a,
+body:has(#formulario_senha) :is(#root, main) > a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-body:has(#formulario_card) #root > a::before,
-body:has(#formulario_conta) #root > a::before,
-body:has(#formulario_senha) #root > a::before {
+body:has(#formulario_card) :is(#root, main) > a::before,
+body:has(#formulario_conta) :is(#root, main) > a::before,
+body:has(#formulario_senha) :is(#root, main) > a::before {
   --icone: url("/img/icones/voltar.svg");
 }
 
@@ -2338,8 +2330,168 @@ body:has(#contagem_reportes) .link-voltar {
   }
 }
 
+/* =========================================================
+   RODAPÉ (todas as páginas)
+   GEPEN e contatos, equipe, disciplina e instituições.
+   ========================================================= */
+body:has(.rodape) {
+  padding-bottom: 0;
+}
+
+.rodape {
+  margin: 64px calc(50% - 50vw) 0;
+  padding: var(--espaco-8) max(var(--espaco-8), calc((100vw - 1200px) / 2)) var(--espaco-6);
+  color: var(--cor-texto-principal);
+  background: var(--cor-fundo-sutil);
+  border-top: 3px solid var(--cor-borda-padrao);
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+}
+
+.rodape h2 {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 24px;
+}
+
+.rodape p {
+  margin: 0 0 var(--espaco-2);
+}
+
+.rodape ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rodape a {
+  color: var(--cor-texto-link);
+  font-weight: 700;
+}
+
+.rodape-colunas {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.4fr;
+  gap: var(--espaco-8);
+}
+
+.rodape-gepen {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+}
+
+.rodape-gepen img {
+  flex: none;
+}
+
+.rodape-gepen h2 {
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 28px;
+  margin-bottom: 0;
+}
+
+.rodape-contatos li + li {
+  margin-top: var(--espaco-1);
+}
+
+.rodape-instituicoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4) var(--espaco-8);
+  margin-top: var(--espaco-8);
+  padding-top: var(--espaco-6);
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+.rodape-instituicoes ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-8);
+}
+
+.rodape-instituicoes img {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+
+.rodape-instituicoes p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 1023px) {
+  .rodape-colunas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .rodape-gepen {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .rodape {
+    padding: var(--espaco-6) var(--espaco-4);
+  }
+
+  .rodape-colunas {
+    grid-template-columns: 1fr;
+    gap: var(--espaco-6);
+  }
+
+  .rodape-instituicoes img {
+    height: 36px;
+  }
+}
+
 .link-recuperacao {
   display: inline-block;
   margin-right: 24px;
   margin-bottom: 12px;
+}
+
+/* =========================================================
+   NAVEGAÇÃO POR TECLADO
+   ========================================================= */
+/* "Pular para o conteúdo": fica escondido e aparece no canto ao receber o
+   foco (primeiro Tab de cada tela). */
+.pular-conteudo {
+  position: absolute;
+  top: -100px;
+  left: var(--espaco-2);
+  z-index: 100;
+  padding: var(--espaco-2) var(--espaco-4);
+  color: var(--cor-texto-link);
+  font-weight: 700;
+  background: var(--cor-fundo-superficie);
+  border: 2px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-md);
+}
+
+.pular-conteudo:focus {
+  top: var(--espaco-2);
+}
+
+/* O <main> recebe o foco pelo "Pular para o conteúdo"; não precisa de contorno. */
+main:focus {
+  outline: none;
+}
+
+/* Área de toque de pelo menos 24 px nos links "Voltar" soltos na tela */
+.link-voltar,
+.link-recuperacao,
+:where(#root, main) > a {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
 }

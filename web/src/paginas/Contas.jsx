@@ -188,182 +188,184 @@ export default function Contas() {
   return (
     <>
       <Cabecalho area="admin" />
-      <Link to="/painel">Voltar ao painel</Link>
-      <h1>Gerenciar contas</h1>
+      <main>
+        <Link to="/painel">Voltar ao painel</Link>
+        <h1>Gerenciar contas</h1>
 
-      <Mensagem mensagem={mensagem} />
+        <Mensagem mensagem={mensagem} />
 
-      {contas && (
-        <section id="area_contas">
-          <h2>Nova conta</h2>
-          <form id="formulario_conta" noValidate onSubmit={criar}>
-            <label>
-              Nome *
-              <input
-                type="text"
-                name="nome"
-                required
-                maxLength={100}
-                value={formulario.nome}
-                onChange={alterar}
-                {...atributosDeErro(erros, "nome")}
-              />
-              <ErroCampo id="erro_nome" mensagem={erros.nome} />
-            </label>
-            <label>
-              E-mail *
-              <input
-                type="email"
-                name="email"
-                required
-                maxLength={255}
-                value={formulario.email}
-                onChange={alterar}
-                {...atributosDeErro(erros, "email")}
-              />
-              <ErroCampo id="erro_email" mensagem={erros.email} />
-            </label>
-            <label>
-              Papel *
-              <select
-                name="papel"
-                required
-                value={formulario.papel}
-                onChange={alterar}
-                {...atributosDeErro(erros, "papel")}
-              >
-                <option value="bolsista">Bolsista</option>
-                <option value="professor">Professor</option>
-              </select>
-              <ErroCampo id="erro_papel" mensagem={erros.papel} />
-            </label>
-            <button type="submit">Criar conta</button>
-          </form>
-
-          {senhaCriada && (
-            <div id="senha_criada">
-              <p>
-                <strong>Senha provisória de {senhaCriada.nome}:</strong>{" "}
-                <code>{senhaCriada.senha}</code>{" "}
-                <button
-                  type="button"
-                  className="botao-copiar"
-                  onClick={copiarSenha}
+        {contas && (
+          <section id="area_contas">
+            <h2>Nova conta</h2>
+            <form id="formulario_conta" noValidate onSubmit={criar}>
+              <label>
+                Nome *
+                <input
+                  type="text"
+                  name="nome"
+                  required
+                  maxLength={100}
+                  value={formulario.nome}
+                  onChange={alterar}
+                  {...atributosDeErro(erros, "nome")}
+                />
+                <ErroCampo id="erro_nome" mensagem={erros.nome} />
+              </label>
+              <label>
+                E-mail *
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  maxLength={255}
+                  value={formulario.email}
+                  onChange={alterar}
+                  {...atributosDeErro(erros, "email")}
+                />
+                <ErroCampo id="erro_email" mensagem={erros.email} />
+              </label>
+              <label>
+                Papel *
+                <select
+                  name="papel"
+                  required
+                  value={formulario.papel}
+                  onChange={alterar}
+                  {...atributosDeErro(erros, "papel")}
                 >
-                  {copiada ? "Copiada" : "Copiar"}
-                  <span className="visualmente-oculto"> senha provisória</span>
-                </button>
-                <span className="visualmente-oculto" aria-live="polite">
-                  {copiada ? "Senha copiada." : ""}
-                </span>
-              </p>
-              <p>
-                Anote e entregue por um canal seguro. Ela não será mostrada de
-                novo.
-              </p>
-            </div>
-          )}
+                  <option value="bolsista">Bolsista</option>
+                  <option value="professor">Professor</option>
+                </select>
+                <ErroCampo id="erro_papel" mensagem={erros.papel} />
+              </label>
+              <button type="submit">Criar conta</button>
+            </form>
 
-          <h2>Contas</h2>
-          <label className="campo-busca-contas">
-            <span className="visualmente-oculto">Buscar por nome ou e-mail</span>
-            <input
-              type="search"
-              id="busca_contas"
-              placeholder="Buscar por nome ou e-mail"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-            />
-          </label>
-          <p id="contagem_contas" aria-live="polite">
-            {busca
-              ? `${encontradas.length} ${encontradas.length === 1 ? "conta encontrada" : "contas encontradas"}`
-              : ""}
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>E-mail</th>
-                <th>Papel</th>
-                <th>Situação</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tabela_contas">
-              {encontradas.length === 0 && (
+            {senhaCriada && (
+              <div id="senha_criada">
+                <p>
+                  <strong>Senha provisória de {senhaCriada.nome}:</strong>{" "}
+                  <code>{senhaCriada.senha}</code>{" "}
+                  <button
+                    type="button"
+                    className="botao-copiar"
+                    onClick={copiarSenha}
+                  >
+                    {copiada ? "Copiada" : "Copiar"}
+                    <span className="visualmente-oculto"> senha provisória</span>
+                  </button>
+                  <span className="visualmente-oculto" aria-live="polite">
+                    {copiada ? "Senha copiada." : ""}
+                  </span>
+                </p>
+                <p>
+                  Anote e entregue por um canal seguro. Ela não será mostrada de
+                  novo.
+                </p>
+              </div>
+            )}
+
+            <h2>Contas</h2>
+            <label className="campo-busca-contas">
+              <span className="visualmente-oculto">Buscar por nome ou e-mail</span>
+              <input
+                type="search"
+                id="busca_contas"
+                placeholder="Buscar por nome ou e-mail"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+              />
+            </label>
+            <p id="contagem_contas" aria-live="polite">
+              {busca
+                ? `${encontradas.length} ${encontradas.length === 1 ? "conta encontrada" : "contas encontradas"}`
+                : ""}
+            </p>
+            <table>
+              <thead>
                 <tr>
-                  <td colSpan={5}>Nenhuma conta encontrada.</td>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Papel</th>
+                  <th>Situação</th>
+                  <th>Ações</th>
                 </tr>
-              )}
-              {encontradas.map((conta) => (
-                <tr key={conta.id}>
-                  <td>{conta.nome}</td>
-                  <td>
-                    <span className="rotulo-celular">E-mail: </span>
-                    {conta.email}
-                  </td>
-                  <td>
-                    <span className="rotulo-celular">Papel: </span>
-                    {conta.papel === "professor" ? "Professor" : "Bolsista"}
-                  </td>
-                  <td>
-                    <span className="rotulo-celular">Situação: </span>
-                    {conta.ativo ? "Ativa" : "Desativada"}
-                  </td>
-                  <td>
-                    {conta.ativo && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setAcao({ tipo: "desativar", conta })}
-                        >
-                          Desativar
-                        </button>{" "}
-                        <button
-                          type="button"
-                          onClick={() => setAcao({ tipo: "redefinir", conta })}
-                        >
-                          Redefinir senha
-                        </button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
-
-      <Confirmacao
-        aberta={acao !== null}
-        titulo={
-          acao?.tipo === "desativar" ? "Desativar conta?" : "Redefinir senha?"
-        }
-        textoConfirmar={
-          acao?.tipo === "desativar" ? "Desativar" : "Redefinir senha"
-        }
-        textoProcessando={
-          acao?.tipo === "desativar" ? "Desativando..." : "Redefinindo..."
-        }
-        processando={processando}
-        aoConfirmar={confirmarAcao}
-        aoCancelar={() => setAcao(null)}
-      >
-        {acao?.tipo === "desativar" ? (
-          <p>
-            A conta de <b>{acao.conta.nome}</b> será desativada. Essa pessoa não
-            conseguirá mais entrar, e as sessões abertas dela serão encerradas.
-          </p>
-        ) : (
-          <p>
-            Uma nova senha provisória será criada para <b>{acao?.conta.nome}</b>
-            . A senha atual deixará de funcionar, e as sessões abertas serão
-            encerradas.
-          </p>
+              </thead>
+              <tbody id="tabela_contas">
+                {encontradas.length === 0 && (
+                  <tr>
+                    <td colSpan={5}>Nenhuma conta encontrada.</td>
+                  </tr>
+                )}
+                {encontradas.map((conta) => (
+                  <tr key={conta.id}>
+                    <td>{conta.nome}</td>
+                    <td>
+                      <span className="rotulo-celular">E-mail: </span>
+                      {conta.email}
+                    </td>
+                    <td>
+                      <span className="rotulo-celular">Papel: </span>
+                      {conta.papel === "professor" ? "Professor" : "Bolsista"}
+                    </td>
+                    <td>
+                      <span className="rotulo-celular">Situação: </span>
+                      {conta.ativo ? "Ativa" : "Desativada"}
+                    </td>
+                    <td>
+                      {conta.ativo && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setAcao({ tipo: "desativar", conta })}
+                          >
+                            Desativar
+                          </button>{" "}
+                          <button
+                            type="button"
+                            onClick={() => setAcao({ tipo: "redefinir", conta })}
+                          >
+                            Redefinir senha
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
         )}
-      </Confirmacao>
+
+        <Confirmacao
+          aberta={acao !== null}
+          titulo={
+            acao?.tipo === "desativar" ? "Desativar conta?" : "Redefinir senha?"
+          }
+          textoConfirmar={
+            acao?.tipo === "desativar" ? "Desativar" : "Redefinir senha"
+          }
+          textoProcessando={
+            acao?.tipo === "desativar" ? "Desativando..." : "Redefinindo..."
+          }
+          processando={processando}
+          aoConfirmar={confirmarAcao}
+          aoCancelar={() => setAcao(null)}
+        >
+          {acao?.tipo === "desativar" ? (
+            <p>
+              A conta de <b>{acao.conta.nome}</b> será desativada. Essa pessoa não
+              conseguirá mais entrar, e as sessões abertas dela serão encerradas.
+            </p>
+          ) : (
+            <p>
+              Uma nova senha provisória será criada para <b>{acao?.conta.nome}</b>
+              . A senha atual deixará de funcionar, e as sessões abertas serão
+              encerradas.
+            </p>
+          )}
+        </Confirmacao>
+      </main>
     </>
   );
 }

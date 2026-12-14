@@ -66,6 +66,25 @@ router.post("/login", loginLimiter, async (req, res) => {
   }
 });
 
+// Pública: diz se há alguém logado, sem exigir login (responde 200 sempre).
+// O cabeçalho das telas públicas usa para mostrar a navegação da área
+// administrativa a quem está logado. Não libera nada: as rotas /admin
+// continuam exigindo a sessão.
+router.get("/sessao", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (!req.session.administradorId) return res.json({ usuario: null });
+  try {
+    const resultado = await pool.query(
+      "SELECT nome, papel FROM administrador WHERE id = $1",
+      [req.session.administradorId],
+    );
+    res.json({ usuario: resultado.rows[0] ?? null });
+  } catch (error) {
+    console.error("Erro ao buscar sessão:", error);
+    res.status(500).json({ usuario: null });
+  }
+});
+
 router.get("/admin/eu", async (req, res) => {
   try {
     const resultado = await pool.query(

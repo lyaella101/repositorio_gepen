@@ -126,53 +126,55 @@ export default function EditarRecomendacao({ id }) {
   return (
     <>
       <Cabecalho area="admin" />
-      <Link to="/painel">Voltar</Link>
-      <h1>Editar recomendação</h1>
-      <p>* campos obrigatórios</p>
+      <main>
+        <Link to="/painel">Voltar</Link>
+        <h1>Editar recomendação</h1>
+        <p>* campos obrigatórios</p>
 
-      <Mensagem mensagem={mensagem} />
+        <Mensagem mensagem={mensagem} />
 
-      {mensagem?.tipo === "sucesso" && (
-        <p className="acoes-pos-salvar">
-          <Link to="/">Ver no catálogo</Link>
-          <Link to="/painel">Voltar ao painel</Link>
-        </p>
-      )}
+        {mensagem?.tipo === "sucesso" && (
+          <p className="acoes-pos-salvar">
+            <Link to="/">Ver no catálogo</Link>
+            <Link to="/painel">Voltar ao painel</Link>
+          </p>
+        )}
 
-      {reportes && (
-        <section id="reportes_da_recomendacao" aria-labelledby="reportes_da_recomendacao_titulo">
-          <h2 id="reportes_da_recomendacao_titulo">
-            Reportes abertos ({reportes.total})
-          </h2>
-          <ResumoReporte grupo={reportes} maximoComentarios={3} />
-          <Link to={`/reportes?card=${cardId}`}>Ver na tela Reportes</Link>
-        </section>
-      )}
+        {reportes && (
+          <section id="reportes_da_recomendacao" aria-labelledby="reportes_da_recomendacao_titulo">
+            <h2 id="reportes_da_recomendacao_titulo">
+              Reportes abertos ({reportes.total})
+            </h2>
+            <ResumoReporte grupo={reportes} maximoComentarios={3} />
+            <Link to={`/reportes?card=${cardId}`}>Ver na tela Reportes</Link>
+          </section>
+        )}
 
-      {inicial && (
-        <FormularioRecomendacao
-          inicial={inicial}
-          aoSalvar={salvar}
-          aoErro={(texto) => setMensagem({ tipo: "erro", texto })}
-        />
-      )}
+        {inicial && (
+          <FormularioRecomendacao
+            inicial={inicial}
+            aoSalvar={salvar}
+            aoErro={(texto) => setMensagem({ tipo: "erro", texto })}
+          />
+        )}
 
-      <Confirmacao
-        aberta={perguntarResolver}
-        titulo="Marcar os reportes como resolvidos?"
-        textoConfirmar="Marcar como resolvidos"
-        textoProcessando="Salvando..."
-        processando={resolvendo}
-        perigo={false}
-        aoConfirmar={resolverReportes}
-        aoCancelar={() => setPerguntarResolver(false)}
-      >
-        <p>
-          Esta recomendação tem {reportes?.total} reporte(s) aberto(s). Se a
-          alteração corrigiu o problema, marque como resolvido. Se não, eles
-          continuam na tela Reportes.
-        </p>
-      </Confirmacao>
+        <Confirmacao
+          aberta={perguntarResolver}
+          titulo="Marcar os reportes como resolvidos?"
+          textoConfirmar="Marcar como resolvidos"
+          textoProcessando="Salvando..."
+          processando={resolvendo}
+          perigo={false}
+          aoConfirmar={resolverReportes}
+          aoCancelar={() => setPerguntarResolver(false)}
+        >
+          <p>
+            Esta recomendação tem {reportes?.total} reporte(s) aberto(s). Se a
+            alteração corrigiu o problema, marque como resolvido. Se não, eles
+            continuam na tela Reportes.
+          </p>
+        </Confirmacao>
+      </main>
     </>
   );
 }
