@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buscarLista } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
 import ConviteInstalar from "../componentes/ConviteInstalar.jsx";
+import { EsqueletosCatalogo } from "../componentes/Esqueletos.jsx";
 import FormularioReporte from "../componentes/FormularioReporte.jsx";
 import ListaTags from "../componentes/ListaTags.jsx";
 import Opcoes from "../componentes/Opcoes.jsx";
@@ -29,24 +29,82 @@ const FILTROS_VAZIOS = {
   tags: [],
 };
 
+// Busca, filtros e página ficam no endereço (ex.: /?nivel=3&busca=kanji):
+// recarregar não perde nada e o link pode ser compartilhado já filtrado.
+function lerDoEndereco() {
+  const p = new URLSearchParams(window.location.search);
+  const id = (nome) => (/^\d+$/.test(p.get(nome) ?? "") ? p.get(nome) : "");
+  return {
+    busca: p.get("busca") ?? "",
+    filtros: {
+      ...FILTROS_VAZIOS,
+      tipoId: id("tipo"),
+      categoriaId: id("categoria"),
+      nivelId: id("nivel"),
+      idioma: p.get("idioma") ?? "",
+      tags: (p.get("tags") ?? "")
+        .split(",")
+        .map(Number)
+        .filter((n) => Number.isInteger(n) && n > 0),
+    },
+    pagina: Math.max(1, Number.parseInt(p.get("pagina"), 10) || 1),
+  };
+}
+
+function escreverNoEndereco(busca, filtros, pagina) {
+  const p = new URLSearchParams();
+  if (busca.trim()) p.set("busca", busca.trim());
+  if (filtros.tipoId) p.set("tipo", filtros.tipoId);
+  if (filtros.categoriaId) p.set("categoria", filtros.categoriaId);
+  if (filtros.nivelId) p.set("nivel", filtros.nivelId);
+  if (filtros.idioma) p.set("idioma", filtros.idioma);
+  if (filtros.tags.length > 0) p.set("tags", filtros.tags.join(","));
+  if (pagina > 1) p.set("pagina", String(pagina));
+  const consulta = p.toString();
+  const endereco = window.location.pathname + (consulta ? `?${consulta}` : "");
+  if (endereco !== window.location.pathname + window.location.search) {
+    // replaceState: mudar um filtro não cria uma entrada nova no "voltar" do navegador.
+    window.history.replaceState(window.history.state, "", endereco);
+  }
+}
+
 export default function Catalogo() {
   useTitulo("Repositório de recomendações da GEPEN");
   const { tipos, categorias, niveis } = useOpcoes();
   const [cards, setCards] = useState(null); // null = carregando
   const [erro, setErro] = useState(false);
-  const [busca, setBusca] = useState("");
-  const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
+  // Data da cópia salva no aparelho, quando o catálogo veio dela (sem internet).
+  const [copiaSalvaEm, setCopiaSalvaEm] = useState(null);
+  const [doEndereco] = useState(lerDoEndereco);
+  const [busca, setBusca] = useState(doEndereco.busca);
+  const [filtros, setFiltros] = useState(doEndereco.filtros);
   const [selecionado, setSelecionado] = useState(null);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
-  const [pagina, setPagina] = useState(1);
+  const [pagina, setPagina] = useState(doEndereco.pagina);
   const contagemRef = useRef(null);
   const tagsDaCategoria = useTagsDaCategoria(filtros.categoriaId);
 
   useEffect(() => {
-    buscarLista("/cards")
-      .then(setCards)
-      .catch(() => setErro(true));
+    async function carregar() {
+      try {
+        const resposta = await fetch("/cards");
+        const dados = await resposta.json();
+        if (!resposta.ok || !Array.isArray(dados)) throw new Error("Resposta inesperada");
+        setCards(dados);
+        setErro(false);
+        const salvoEm = resposta.headers.get("X-Gepen-Salvo-Em");
+        setCopiaSalvaEm(salvoEm ? new Date(salvoEm) : null);
+      } catch {
+        setErro(true);
+      }
+    }
+    carregar();
+    // A internet voltou: busca a versão atual e o aviso de cópia some.
+    window.addEventListener("online", carregar);
+    return () => window.removeEventListener("online", carregar);
   }, []);
+
+  const copiaAntiga = copiaSalvaEm && Date.now() - copiaSalvaEm.getTime() > 7 * 24 * 60 * 60 * 1000;
 
   const visiveis = useMemo(() => {
     if (!cards) return [];
@@ -66,7 +124,13 @@ export default function Catalogo() {
   }, [cards, busca, filtros]);
 
   // Mudou a busca ou um filtro: a lista é outra, então volta para a página 1.
+  // (Na primeira vez não: a página pode ter vindo do endereço.)
+  const primeiraVez = useRef(true);
   useEffect(() => {
+    if (primeiraVez.current) {
+      primeiraVez.current = false;
+      return;
+    }
     setPagina(1);
   }, [busca, filtros]);
 
@@ -75,6 +139,11 @@ export default function Catalogo() {
   const paginaAtual = Math.min(pagina, totalPaginas);
   const inicio = (paginaAtual - 1) * POR_PAGINA;
   const daPagina = visiveis.slice(inicio, inicio + POR_PAGINA);
+
+  // Enquanto o catálogo carrega, a página do endereço é mantida.
+  useEffect(() => {
+    escreverNoEndereco(busca, filtros, cards ? paginaAtual : pagina);
+  }, [busca, filtros, pagina, paginaAtual, cards]);
 
   // Troca de página: leva a pessoa (e o foco do teclado) para o topo da lista.
   function irParaPagina(numero) {
@@ -109,7 +178,7 @@ export default function Catalogo() {
 
   let lista;
   if (erro) lista = "Não foi possível carregar o catálogo. Tente novamente.";
-  else if (!cards) lista = "Carregando...";
+  else if (!cards) lista = <EsqueletosCatalogo />;
   else if (cards.length === 0) lista = "Nenhuma recomendação cadastrada ainda.";
   else if (visiveis.length === 0)
     lista = (
@@ -281,6 +350,14 @@ export default function Catalogo() {
         </form>
 
         {resumoFiltros && <p id="resumo_filtros">{resumoFiltros}</p>}
+
+        {copiaSalvaEm && (
+          <p className="aviso aviso-copia" role="status">
+            Você está vendo a cópia do catálogo salva em {formatarData(copiaSalvaEm)}. Ela pode
+            estar desatualizada.
+            {copiaAntiga && " Conecte-se à internet para ver as recomendações mais recentes."}
+          </p>
+        )}
 
         <p id="contagem" ref={contagemRef} tabIndex={-1}>
           {contagem}

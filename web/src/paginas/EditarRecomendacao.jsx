@@ -6,6 +6,7 @@ import ResumoReporte from "../componentes/ResumoReporte.jsx";
 import { atualizarResumoReportes } from "../hooks/useResumoReportes.js";
 import FormularioRecomendacao from "../componentes/FormularioRecomendacao.jsx";
 import Mensagem from "../componentes/Mensagem.jsx";
+import VoltarComAviso from "../componentes/VoltarComAviso.jsx";
 import { useTitulo } from "../hooks/useTitulo.js";
 import { Link } from "../roteador.jsx";
 
@@ -14,6 +15,7 @@ export default function EditarRecomendacao({ id }) {
   const cardId = Number(id);
   const idValido = Number.isInteger(cardId) && cardId > 0;
   const [inicial, setInicial] = useState(null);
+  const [pendente, setPendente] = useState(false);
   // Reportes abertos desta recomendação (para mostrar o que corrigir)
   const [reportes, setReportes] = useState(null);
   const [perguntarResolver, setPerguntarResolver] = useState(false);
@@ -94,6 +96,7 @@ export default function EditarRecomendacao({ id }) {
 
   async function salvar(dados) {
     setMensagem(null);
+    let salvou = false;
     try {
       const {
         ok,
@@ -104,6 +107,7 @@ export default function EditarRecomendacao({ id }) {
         corpo: dados,
       });
       if (status === 401) return false;
+      salvou = ok;
       // Salvou e há reportes abertos: pergunta se o problema foi corrigido
       if (ok && reportes) setPerguntarResolver(true);
       setMensagem(
@@ -120,14 +124,17 @@ export default function EditarRecomendacao({ id }) {
         texto: e instanceof SemConexao ? e.message : "Erro ao salvar.",
       });
     }
-    return false; // na edição, o formulário continua preenchido
+    // Na edição, o formulário continua preenchido depois de salvar.
+    return salvou ? "manter" : false;
   }
 
   return (
     <>
       <Cabecalho area="admin" />
       <main>
-        <Link to="/painel">Voltar</Link>
+        <VoltarComAviso to="/painel" pendente={pendente}>
+          Voltar
+        </VoltarComAviso>
         <h1>Editar recomendação</h1>
         <p>* campos obrigatórios</p>
 
@@ -154,6 +161,7 @@ export default function EditarRecomendacao({ id }) {
           <FormularioRecomendacao
             inicial={inicial}
             aoSalvar={salvar}
+            aoMudarPendencia={setPendente}
             aoErro={(texto) => setMensagem({ tipo: "erro", texto })}
           />
         )}

@@ -3,6 +3,7 @@ import { buscarLista, requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
 import Mensagem from "../componentes/Mensagem.jsx";
 import Confirmacao from "../componentes/Confirmacao.jsx";
+import { EsqueletosPainel } from "../componentes/Esqueletos.jsx";
 import Opcoes from "../componentes/Opcoes.jsx";
 import { useOpcoes } from "../hooks/useOpcoes.js";
 import { atualizarResumoReportes, useResumoReportes } from "../hooks/useResumoReportes.js";
@@ -120,7 +121,7 @@ export default function Painel() {
   ].filter(Boolean).length;
 
   let linhas;
-  if (!cards) linhas = <LinhaUnica texto="Carregando..." />;
+  if (!cards) linhas = <EsqueletosPainel />;
   else if (encontrados.length === 0)
     linhas = (
       <LinhaUnica

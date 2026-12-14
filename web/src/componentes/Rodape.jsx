@@ -1,5 +1,6 @@
 // Rodapé de todas as telas: o GEPEN e seus contatos, a equipe que desenvolveu
 // o repositório, a disciplina e as instituições.
+import { Link } from "../roteador.jsx";
 
 const EQUIPE = ["Laura Liziero", "Letícia Rodrigues", "Luise Gomes", "Rafael Bezerra"];
 
@@ -68,7 +69,10 @@ export default function Rodape() {
             </li>
           ))}
         </ul>
-        <p>© {new Date().getFullYear()} GEPEN · Universidade Federal do Ceará</p>
+        <p>
+          © {new Date().getFullYear()} GEPEN · Universidade Federal do Ceará ·{" "}
+          <Link to="/privacidade">Privacidade</Link>
+        </p>
       </div>
     </footer>
   );

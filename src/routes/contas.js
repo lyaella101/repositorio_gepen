@@ -170,6 +170,89 @@ router.patch("/admin/contas/:id/desativar", async (req, res) => {
   }
 });
 
+// Editar nome e e-mail. O papel (professor/bolsista) não pode ser alterado.
+router.patch("/admin/contas/:id", async (req, res) => {
+  const contaId = Number(req.params.id);
+  const { nome, email } = req.body ?? {};
+
+  if (!idValido(contaId)) {
+    return res.status(400).json({ error: "Conta inválida" });
+  }
+  if (typeof nome !== "string" || !nome.trim() || typeof email !== "string" || !email.trim()) {
+    return res.status(400).json({ error: "Informe o nome e o e-mail" });
+  }
+  if (nome.trim().length > 100) {
+    return res.status(400).json({ error: "O nome deve ter no máximo 100 caracteres" });
+  }
+  if (email.trim().length > 255 || !email.includes("@")) {
+    return res.status(400).json({ error: "Informe um email válido" });
+  }
+
+  try {
+    // A própria conta pode ser editada; as outras seguem as regras de gerenciamento.
+    if (contaId !== req.session.administradorId) {
+      const verificacao = await verificarGerenciamento(
+        contaId,
+        req.session.administradorId,
+        "",
+      );
+      if (verificacao.error) {
+        return res.status(verificacao.status).json({ error: verificacao.error });
+      }
+    }
+
+    const resultado = await pool.query(
+      "UPDATE administrador SET nome = $1, email = $2 WHERE id = $3",
+      [nome.trim(), email.trim(), contaId],
+    );
+    if (resultado.rowCount === 0) {
+      return res.status(404).json({ error: "Conta não encontrada" });
+    }
+
+    res.json({ message: "Conta atualizada." });
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(400).json({ error: "Já existe uma conta com esse e-mail." });
+    }
+    console.error("Erro ao editar conta:", error);
+    res.status(500).json({ error: "Erro ao editar conta" });
+  }
+});
+
+// Reativar: a conta volta a funcionar com a mesma senha de antes.
+router.patch("/admin/contas/:id/reativar", async (req, res) => {
+  const contaId = Number(req.params.id);
+
+  if (!idValido(contaId)) {
+    return res.status(400).json({ error: "Conta inválida" });
+  }
+
+  try {
+    const verificacao = await verificarGerenciamento(
+      contaId,
+      req.session.administradorId,
+      "Você não pode reativar a própria conta",
+    );
+
+    if (verificacao.error) {
+      return res.status(verificacao.status).json({ error: verificacao.error });
+    }
+
+    if (verificacao.conta.ativo) {
+      return res.status(400).json({ error: "Esta conta já está ativa" });
+    }
+
+    await pool.query("UPDATE administrador SET ativo = true WHERE id = $1", [
+      contaId,
+    ]);
+
+    res.json({ message: "Conta reativada." });
+  } catch (error) {
+    console.error("Erro ao reativar conta:", error);
+    res.status(500).json({ error: "Erro ao reativar conta" });
+  }
+});
+
 router.patch("/admin/contas/:id/redefinir_senha", async (req, res) => {
   const contaId = Number(req.params.id);
 

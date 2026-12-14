@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useConexao } from "../hooks/useConexao.js";
 import { useOpcoes, useTagsDaCategoria } from "../hooks/useOpcoes.js";
+import { NotaSemConexao } from "./AvisoOffline.jsx";
 import { IDIOMAS } from "../util.js";
 import { semErro, validarFormulario } from "../validacao.js";
 import ErroCampo from "./ErroCampo.jsx";
@@ -26,12 +28,32 @@ const MAXIMO_TAGS = 5;
 export default function FormularioRecomendacao({
   inicial = RECOMENDACAO_VAZIA,
   aoSalvar,
+  aoMudarPendencia,
 }) {
   const { tipos, categorias, niveis, erro: erroOpcoes } = useOpcoes();
   const [dados, setDados] = useState(inicial);
   const [erros, setErros] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const online = useConexao();
   const tagsDaCategoria = useTagsDaCategoria(dados.categoriaId);
+  // Últimos dados salvos (ou os iniciais): diferente deles = alterações pendentes.
+  const [salvos, setSalvos] = useState(inicial);
+  const pendente = JSON.stringify(dados) !== JSON.stringify(salvos);
+
+  useEffect(() => {
+    aoMudarPendencia?.(pendente);
+  }, [pendente, aoMudarPendencia]);
+
+  // Fechar ou recarregar a aba com alterações pendentes: aviso padrão do navegador.
+  useEffect(() => {
+    if (!pendente) return undefined;
+    function avisar(evento) {
+      evento.preventDefault();
+      evento.returnValue = "";
+    }
+    window.addEventListener("beforeunload", avisar);
+    return () => window.removeEventListener("beforeunload", avisar);
+  }, [pendente]);
 
   function alterar(evento) {
     const { name, value } = evento.target;
@@ -81,7 +103,9 @@ export default function FormularioRecomendacao({
 
     setErros({});
     setEnviando(true);
-    const limpou = await aoSalvar({
+    // aoSalvar devolve true (salvou e limpa o formulário), "manter" (salvou e
+    // continua preenchido, como na edição) ou false (não salvou).
+    const resultado = await aoSalvar({
       titulo: dados.titulo,
       descricao: dados.descricao,
       url: dados.url,
@@ -93,7 +117,12 @@ export default function FormularioRecomendacao({
       tags: dados.tags,
     });
     setEnviando(false);
-    if (limpou) setDados(RECOMENDACAO_VAZIA);
+    if (resultado === true) {
+      setDados(RECOMENDACAO_VAZIA);
+      setSalvos(RECOMENDACAO_VAZIA);
+    } else if (resultado === "manter") {
+      setSalvos(dados);
+    }
   }
 
   return (
@@ -234,7 +263,8 @@ export default function FormularioRecomendacao({
         />
       </label>
 
-      <button type="submit" disabled={enviando}>
+      {!online && <NotaSemConexao />}
+      <button type="submit" disabled={enviando || !online}>
         {enviando ? "Salvando..." : "Salvar recomendação"}
       </button>
     </form>

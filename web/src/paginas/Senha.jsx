@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
+import { NotaSemConexao } from "../componentes/AvisoOffline.jsx";
+import { useConexao } from "../hooks/useConexao.js";
 import ErroCampo from "../componentes/ErroCampo.jsx";
 import Mensagem from "../componentes/Mensagem.jsx";
 import { useSessao } from "../hooks/useSessao.js";
@@ -12,6 +14,7 @@ const VAZIO = { senhaAtual: "", novaSenha: "", confirmarNovaSenha: "" };
 
 export default function Senha() {
   useTitulo("Alterar senha");
+  const online = useConexao();
   useSessao(); // sem login, vai para /entrar
   const [campos, setCampos] = useState(VAZIO);
   const [erros, setErros] = useState({}); // erros de preenchimento, por campo
@@ -108,7 +111,10 @@ export default function Senha() {
             />
             <ErroCampo id="erro_confirmarNovaSenha" mensagem={erros.confirmarNovaSenha} />
           </label>
-          <button type="submit">Salvar nova senha</button>
+          {!online && <NotaSemConexao />}
+          <button type="submit" disabled={!online}>
+            Salvar nova senha
+          </button>
         </form>
         <Mensagem id="error_message" mensagem={mensagem} />
 
