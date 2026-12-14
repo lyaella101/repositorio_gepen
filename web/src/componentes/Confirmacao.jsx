@@ -5,6 +5,7 @@ export default function Confirmacao({
   titulo,
   children,
   textoConfirmar = "Confirmar",
+  textoCancelar = "Cancelar",
   textoProcessando = "Aguarde...",
   processando = false,
   aoConfirmar,
@@ -37,7 +38,7 @@ export default function Confirmacao({
 
       <div className="confirmacao-acoes">
         <button type="button" disabled={processando} onClick={() => janela.current.close()}>
-          Cancelar
+          {textoCancelar}
         </button>
         <button
           type="button"

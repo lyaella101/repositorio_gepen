@@ -3,6 +3,7 @@ import { requisitar, SemConexao } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
 import FormularioRecomendacao from "../componentes/FormularioRecomendacao.jsx";
 import Mensagem from "../componentes/Mensagem.jsx";
+import VoltarComAviso from "../componentes/VoltarComAviso.jsx";
 import { useSessao } from "../hooks/useSessao.js";
 import { useTitulo } from "../hooks/useTitulo.js";
 import { Link } from "../roteador.jsx";
@@ -11,6 +12,7 @@ export default function NovaRecomendacao() {
   useTitulo("Nova recomendação");
   useSessao();
   const [mensagem, setMensagem] = useState(null);
+  const [pendente, setPendente] = useState(false);
 
   async function salvar(dados) {
     setMensagem(null);
@@ -42,7 +44,9 @@ export default function NovaRecomendacao() {
     <>
       <Cabecalho area="admin" />
       <main>
-        <Link to="/painel">Voltar</Link>
+        <VoltarComAviso to="/painel" pendente={pendente}>
+          Voltar
+        </VoltarComAviso>
         <h1>Nova recomendação</h1>
         <p>* campos obrigatórios</p>
 
@@ -57,6 +61,7 @@ export default function NovaRecomendacao() {
 
         <FormularioRecomendacao
           aoSalvar={salvar}
+          aoMudarPendencia={setPendente}
           aoErro={(texto) => setMensagem({ tipo: "erro", texto })}
         />
       </main>
