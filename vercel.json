@@ -3,11 +3,17 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "server.js": {
+    "api/index.js": {
       "includeFiles": "dist/**",
       "maxDuration": 300
     }
   },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ],
   "crons": [
     {
       "path": "/cron/verificar-links",

@@ -10,6 +10,8 @@ import Painel from "./paginas/Painel.jsx";
 import Reportes from "./paginas/Reportes.jsx";
 import Senha from "./paginas/Senha.jsx";
 import { combinar, navegar, useLocalizacao } from "./roteador.jsx";
+import EsqueciSenha from "./paginas/EsqueciSenha.jsx";
+import RedefinirSenha from "./paginas/RedefinirSenha.jsx";
 
 // Endereço → tela.
 const ROTAS = [
@@ -21,6 +23,8 @@ const ROTAS = [
   { caminho: "/contas", tela: Contas },
   { caminho: "/reportes", tela: Reportes },
   { caminho: "/senha", tela: Senha },
+  { caminho: "/esqueci-senha", tela: EsqueciSenha },
+  { caminho: "/redefinir-senha", tela: RedefinirSenha },
 ];
 
 // Endereços da versão antiga (HTML puro), para links salvos continuarem funcionando.

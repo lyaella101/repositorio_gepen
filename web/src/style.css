@@ -2461,3 +2461,9 @@ body:has(.rodape) {
     height: 36px;
   }
 }
+
+.link-recuperacao {
+  display: inline-block;
+  margin-right: 24px;
+  margin-bottom: 12px;
+}

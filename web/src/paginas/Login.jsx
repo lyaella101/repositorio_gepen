@@ -27,7 +27,7 @@ export default function Login() {
       .then((resposta) => {
         if (resposta.ok) navegar("/painel", { substituir: true });
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   async function entrar(evento) {
@@ -114,6 +114,9 @@ export default function Login() {
         <button type="submit" disabled={enviando}>
           {enviando ? "Entrando..." : "Entrar"}
         </button>
+        <Link to="/esqueci-senha">
+          Esqueci minha senha
+        </Link>
       </form>
     </>
   );
