@@ -22,10 +22,12 @@ export default function Login() {
     if (erro) campoEmail.current?.focus();
   }, [erro]);
 
+  // Quem já está logado vai direto para o painel. /sessao responde mesmo sem
+  // login (com usuario: null), sem gerar erro 401 no console do navegador.
   useEffect(() => {
-    fetch("/admin/eu")
-      .then((resposta) => {
-        if (resposta.ok) navegar("/painel", { substituir: true });
+    requisitar("/sessao")
+      .then(({ ok, dados }) => {
+        if (ok && dados?.usuario) navegar("/painel", { substituir: true });
       })
       .catch(() => { });
   }, []);
