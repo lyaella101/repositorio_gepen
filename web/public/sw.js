@@ -4,12 +4,12 @@
 //   recomendações, para o catálogo abrir sem internet.
 // - Sempre tenta a rede primeiro; o cache só é usado quando a rede falha.
 //   Assim, com internet, o site mostra sempre a versão mais nova.
-// - Não guarda nada da área administrativa (/admin/..., login, logout).
+// - Não guarda nada da área administrativa (/admin/..., login, logout, sessão).
 //
 // Só é registrado na versão publicada (npm run build + npm start).
 // Ao mudar a lista abaixo, troque a VERSAO (ex.: "gepen-react-v2").
 
-const VERSAO = "gepen-react-v1";
+const VERSAO = "gepen-react-v2";
 
 const ARQUIVOS_INICIAIS = [
   "/",
@@ -33,7 +33,7 @@ self.addEventListener("activate", (evento) => {
 });
 
 function semCache(url) {
-  return url.pathname.startsWith("/admin/") || url.pathname === "/login" || url.pathname === "/logout";
+  return url.pathname.startsWith("/admin/") || url.pathname === "/login" || url.pathname === "/logout" || url.pathname === "/sessao";
 }
 
 async function redePrimeiro(pedido, chave = pedido) {
