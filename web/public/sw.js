@@ -78,12 +78,6 @@ self.addEventListener("fetch", (evento) => {
   if (pedido.method !== "GET") return;
   const url = new URL(pedido.url);
 
-  // Fontes do Google: guardadas para o visual não mudar offline.
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    evento.respondWith(redePrimeiro(pedido));
-    return;
-  }
-
   if (url.origin !== self.location.origin || semCache(url)) return;
 
   // Navegação (/, /painel, /contas...): todas abrem o mesmo index.html do React.

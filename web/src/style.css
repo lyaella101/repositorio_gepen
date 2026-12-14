@@ -7,8 +7,6 @@
    anterior em HTML puro, por isso os seletores continuam os mesmos.
    ========================================================= */
 
-@import url("https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap");
-
 /* ---------- Tokens (mesmos nomes das variáveis do Figma) ---------- */
 :root {
   /* Cores de fundo */
