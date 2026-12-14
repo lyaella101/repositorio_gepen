@@ -16,6 +16,7 @@ import {
   nomesDasTags,
   cardCombinaComBusca,
   normalizarBusca,
+  niveisDoFiltro,
 } from "../util.js";
 
 const FILTROS_VAZIOS = {
@@ -254,7 +255,7 @@ export default function Painel() {
                     onChange={alterarFiltro}
                   >
                     <option value="">Todos</option>
-                    <Opcoes itens={niveis} />
+                    <Opcoes itens={niveisDoFiltro(niveis)} />
                   </select>
                 </label>
 

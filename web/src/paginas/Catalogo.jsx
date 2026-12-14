@@ -15,6 +15,7 @@ import {
   nomesDasTags,
   cardCombinaComBusca,
   normalizarBusca,
+  niveisDoFiltro,
 } from "../util.js";
 
 // Quantos cards por página. 12 divide certinho em 1, 2, 3 ou 4 colunas.
@@ -253,7 +254,7 @@ export default function Catalogo() {
                 onChange={alterarFiltro}
               >
                 <option value="">Todos</option>
-                <Opcoes itens={niveis} />
+                <Opcoes itens={niveisDoFiltro(niveis)} />
               </select>
             </label>
 

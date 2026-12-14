@@ -59,6 +59,19 @@ export function cardCombinaComBusca(card, termos) {
   return termos.every((termo) => texto.includes(termo));
 }
 
+// ---------- Níveis nos filtros ----------
+// "Todos os Níveis" é um nível das recomendações (o material serve para
+// qualquer nível) e fica ao lado do "Todos" dos filtros, que quer dizer "sem
+// filtro". Só nos filtros, o nome ganha uma explicação para não confundir.
+// O banco e o formulário de cadastro continuam com o nome original.
+export function niveisDoFiltro(niveis) {
+  return niveis.map((nivel) =>
+    semAcentos(nivel.nome).trim() === "todos os niveis"
+      ? { ...nivel, nome: `${nivel.nome} (para qualquer nível)` }
+      : nivel,
+  );
+}
+
 export function formatarData(data) {
   return new Date(data).toLocaleDateString("pt-BR");
 }
