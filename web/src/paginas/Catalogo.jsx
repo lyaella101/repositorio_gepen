@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buscarLista } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
+import ConviteInstalar from "../componentes/ConviteInstalar.jsx";
 import FormularioReporte from "../componentes/FormularioReporte.jsx";
 import ListaTags from "../componentes/ListaTags.jsx";
 import Opcoes from "../componentes/Opcoes.jsx";
@@ -292,6 +293,8 @@ export default function Catalogo() {
         )}
 
         <Detalhes card={selecionado} aoFechar={() => setSelecionado(null)} />
+
+        <ConviteInstalar />
       </main>
     </>
   );
