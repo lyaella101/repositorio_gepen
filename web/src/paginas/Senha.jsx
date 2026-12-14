@@ -64,6 +64,7 @@ export default function Senha() {
   return (
     <>
       <Cabecalho area="admin" />
+      <h1>Alterar senha</h1>
       <form id="formulario_senha" noValidate onSubmit={salvar}>
         <label>
           Senha atual
