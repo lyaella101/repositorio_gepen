@@ -41,23 +41,25 @@ export default function NovaRecomendacao() {
   return (
     <>
       <Cabecalho area="admin" />
-      <Link to="/painel">Voltar</Link>
-      <h1>Nova recomendação</h1>
-      <p>* campos obrigatórios</p>
+      <main>
+        <Link to="/painel">Voltar</Link>
+        <h1>Nova recomendação</h1>
+        <p>* campos obrigatórios</p>
 
-      <Mensagem mensagem={mensagem} />
+        <Mensagem mensagem={mensagem} />
 
-      {mensagem?.tipo === "sucesso" && (
-        <p className="acoes-pos-salvar">
-          <Link to="/">Ver no catálogo</Link>
-          <Link to="/painel">Voltar ao painel</Link>
-        </p>
-      )}
+        {mensagem?.tipo === "sucesso" && (
+          <p className="acoes-pos-salvar">
+            <Link to="/">Ver no catálogo</Link>
+            <Link to="/painel">Voltar ao painel</Link>
+          </p>
+        )}
 
-      <FormularioRecomendacao
-        aoSalvar={salvar}
-        aoErro={(texto) => setMensagem({ tipo: "erro", texto })}
-      />
+        <FormularioRecomendacao
+          aoSalvar={salvar}
+          aoErro={(texto) => setMensagem({ tipo: "erro", texto })}
+        />
+      </main>
     </>
   );
 }

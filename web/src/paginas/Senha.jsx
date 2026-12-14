@@ -64,54 +64,56 @@ export default function Senha() {
   return (
     <>
       <Cabecalho area="admin" />
-      <h1>Alterar senha</h1>
-      <form id="formulario_senha" noValidate onSubmit={salvar}>
-        <label>
-          Senha atual
-          <input
-            type="password"
-            name="senhaAtual"
-            required
-            autoComplete="current-password"
-            value={campos.senhaAtual}
-            onChange={alterar}
-            {...atributosDeErro(erros, "senhaAtual")}
-          />
-          <ErroCampo id="erro_senhaAtual" mensagem={erros.senhaAtual} />
-        </label>
-        <label>
-          Nova senha
-          <input
-            type="password"
-            name="novaSenha"
-            required
-            minLength={8}
-            maxLength={64}
-            autoComplete="new-password"
-            value={campos.novaSenha}
-            onChange={alterar}
-            {...atributosDeErro(erros, "novaSenha")}
-          />
-          <ErroCampo id="erro_novaSenha" mensagem={erros.novaSenha} />
-        </label>
-        <label>
-          Confirmar nova senha
-          <input
-            type="password"
-            name="confirmarNovaSenha"
-            required
-            autoComplete="new-password"
-            value={campos.confirmarNovaSenha}
-            onChange={alterar}
-            {...atributosDeErro(erros, "confirmarNovaSenha")}
-          />
-          <ErroCampo id="erro_confirmarNovaSenha" mensagem={erros.confirmarNovaSenha} />
-        </label>
-        <button type="submit">Salvar nova senha</button>
-      </form>
-      <Mensagem id="error_message" mensagem={mensagem} />
+      <main>
+        <h1>Alterar senha</h1>
+        <form id="formulario_senha" noValidate onSubmit={salvar}>
+          <label>
+            Senha atual
+            <input
+              type="password"
+              name="senhaAtual"
+              required
+              autoComplete="current-password"
+              value={campos.senhaAtual}
+              onChange={alterar}
+              {...atributosDeErro(erros, "senhaAtual")}
+            />
+            <ErroCampo id="erro_senhaAtual" mensagem={erros.senhaAtual} />
+          </label>
+          <label>
+            Nova senha
+            <input
+              type="password"
+              name="novaSenha"
+              required
+              minLength={8}
+              maxLength={64}
+              autoComplete="new-password"
+              value={campos.novaSenha}
+              onChange={alterar}
+              {...atributosDeErro(erros, "novaSenha")}
+            />
+            <ErroCampo id="erro_novaSenha" mensagem={erros.novaSenha} />
+          </label>
+          <label>
+            Confirmar nova senha
+            <input
+              type="password"
+              name="confirmarNovaSenha"
+              required
+              autoComplete="new-password"
+              value={campos.confirmarNovaSenha}
+              onChange={alterar}
+              {...atributosDeErro(erros, "confirmarNovaSenha")}
+            />
+            <ErroCampo id="erro_confirmarNovaSenha" mensagem={erros.confirmarNovaSenha} />
+          </label>
+          <button type="submit">Salvar nova senha</button>
+        </form>
+        <Mensagem id="error_message" mensagem={mensagem} />
 
-      <Link to="/painel">Voltar ao painel</Link>
+        <Link to="/painel">Voltar ao painel</Link>
+      </main>
     </>
   );
 }

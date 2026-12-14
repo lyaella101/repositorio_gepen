@@ -676,7 +676,7 @@ body:has(#formulario-login) .link-voltar {
   font-weight: 700;
 }
 
-body:has(#formulario_senha) #root > a {
+body:has(#formulario_senha) :is(#root, main) > a {
   display: inline-block;
   margin-top: var(--espaco-5);
 }
@@ -1181,14 +1181,6 @@ body:has(#lista_cards) #filtros {
   background: var(--cor-texto-erro);
 }
 
-/* Rodapé "Acesso da equipe" */
-footer {
-  margin-top: 64px;
-  padding-top: var(--espaco-6);
-  text-align: center;
-  border-top: 1px solid var(--cor-borda-padrao);
-}
-
 /* =========================================================
    PAINEL ADMINISTRATIVO (/painel)
    ========================================================= */
@@ -1304,8 +1296,8 @@ td:last-child button:hover {
 /* =========================================================
    NOVA / EDITAR RECOMENDAÇÃO (/painel/nova, /painel/editar/:id)
    ========================================================= */
-body:has(#formulario_card) #root > a,
-body:has(#formulario_conta) #root > a {
+body:has(#formulario_card) :is(#root, main) > a,
+body:has(#formulario_conta) :is(#root, main) > a {
   display: inline-block;
   margin-bottom: var(--espaco-6);
 }
@@ -1428,9 +1420,9 @@ body:has(#sem_conexao) {
    ========================================================= */
 .cabecalho-acoes a::before,
 .cabecalho .cabecalho-acoes button::before,
-body:has(#formulario_card) #root > a::before,
-body:has(#formulario_conta) #root > a::before,
-body:has(#formulario_senha) #root > a::before,
+body:has(#formulario_card) :is(#root, main) > a::before,
+body:has(#formulario_conta) :is(#root, main) > a::before,
+body:has(#formulario_senha) :is(#root, main) > a::before,
 a[href="/painel/nova"]::before,
 #lista_cards article a::after,
 #fechar_detalhes::before,
@@ -1484,16 +1476,16 @@ a[href="/painel/nova"]::before,
 }
 
 /* Links "Voltar" */
-body:has(#formulario_card) #root > a,
-body:has(#formulario_conta) #root > a,
-body:has(#formulario_senha) #root > a {
+body:has(#formulario_card) :is(#root, main) > a,
+body:has(#formulario_conta) :is(#root, main) > a,
+body:has(#formulario_senha) :is(#root, main) > a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-body:has(#formulario_card) #root > a::before,
-body:has(#formulario_conta) #root > a::before,
-body:has(#formulario_senha) #root > a::before {
+body:has(#formulario_card) :is(#root, main) > a::before,
+body:has(#formulario_conta) :is(#root, main) > a::before,
+body:has(#formulario_senha) :is(#root, main) > a::before {
   --icone: url("/img/icones/voltar.svg");
 }
 
@@ -2466,4 +2458,40 @@ body:has(.rodape) {
   display: inline-block;
   margin-right: 24px;
   margin-bottom: 12px;
+}
+
+/* =========================================================
+   NAVEGAÇÃO POR TECLADO
+   ========================================================= */
+/* "Pular para o conteúdo": fica escondido e aparece no canto ao receber o
+   foco (primeiro Tab de cada tela). */
+.pular-conteudo {
+  position: absolute;
+  top: -100px;
+  left: var(--espaco-2);
+  z-index: 100;
+  padding: var(--espaco-2) var(--espaco-4);
+  color: var(--cor-texto-link);
+  font-weight: 700;
+  background: var(--cor-fundo-superficie);
+  border: 2px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-md);
+}
+
+.pular-conteudo:focus {
+  top: var(--espaco-2);
+}
+
+/* O <main> recebe o foco pelo "Pular para o conteúdo"; não precisa de contorno. */
+main:focus {
+  outline: none;
+}
+
+/* Área de toque de pelo menos 24 px nos links "Voltar" soltos na tela */
+.link-voltar,
+.link-recuperacao,
+:where(#root, main) > a {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
 }

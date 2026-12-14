@@ -165,93 +165,95 @@ export default function RedefinirSenha() {
     return (
         <>
             <Cabecalho />
+            <main>
 
-            <h1>Redefinir senha</h1>
+                <h1>Redefinir senha</h1>
 
-            {verificando && !concluido ? (
-                <p role="status">Verificando link de recuperação...</p>
-            ) : erroValidacao && !concluido ? (
-                <>
-                    <p role="alert">{erroValidacao}</p>
+                {verificando && !concluido ? (
+                    <p role="status">Verificando link de recuperação...</p>
+                ) : erroValidacao && !concluido ? (
+                    <>
+                        <p role="alert">{erroValidacao}</p>
 
-                    <Link to="/esqueci-senha" className="link-recuperacao">
-                        Solicitar novo link
-                    </Link>
-                </>
-            ) : !tokenValido && !concluido ? (
-                <>
-                    <p role="alert">
-                        Link de recuperação inválido, expirado ou já utilizado.
+                        <Link to="/esqueci-senha" className="link-recuperacao">
+                            Solicitar novo link
+                        </Link>
+                    </>
+                ) : !tokenValido && !concluido ? (
+                    <>
+                        <p role="alert">
+                            Link de recuperação inválido, expirado ou já utilizado.
+                        </p>
+
+                        <Link to="/esqueci-senha" className="link-recuperacao">
+                            Solicitar novo link
+                        </Link>
+                    </>
+                ) : !concluido ? (
+                    <form
+                        id="formulario_senha"
+                        noValidate
+                        onSubmit={salvar}
+                    >
+                        <label>
+                            Nova senha
+                            <input
+                                type="password"
+                                name="novaSenha"
+                                required
+                                minLength={8}
+                                maxLength={64}
+                                autoComplete="new-password"
+                                value={campos.novaSenha}
+                                onChange={alterar}
+                                {...atributosDeErro(erros, "novaSenha")}
+                            />
+                            <ErroCampo
+                                id="erro_novaSenha"
+                                mensagem={erros.novaSenha}
+                            />
+                        </label>
+
+                        <label>
+                            Confirmar nova senha
+                            <input
+                                type="password"
+                                name="confirmarNovaSenha"
+                                required
+                                autoComplete="new-password"
+                                value={campos.confirmarNovaSenha}
+                                onChange={alterar}
+                                {...atributosDeErro(erros, "confirmarNovaSenha")}
+                            />
+                            <ErroCampo
+                                id="erro_confirmarNovaSenha"
+                                mensagem={erros.confirmarNovaSenha}
+                            />
+                        </label>
+
+                        <button type="submit" disabled={enviando}>
+                            {enviando ? "Salvando..." : "Salvar nova senha"}
+                        </button>
+                    </form>
+                ) : (
+                    <p>
+                        Você já pode acessar sua conta utilizando
+                        a nova senha.
                     </p>
+                )}
 
-                    <Link to="/esqueci-senha" className="link-recuperacao">
-                        Solicitar novo link
-                    </Link>
-                </>
-            ) : !concluido ? (
-                <form
-                    id="formulario_senha"
-                    noValidate
-                    onSubmit={salvar}
-                >
-                    <label>
-                        Nova senha
-                        <input
-                            type="password"
-                            name="novaSenha"
-                            required
-                            minLength={8}
-                            maxLength={64}
-                            autoComplete="new-password"
-                            value={campos.novaSenha}
-                            onChange={alterar}
-                            {...atributosDeErro(erros, "novaSenha")}
-                        />
-                        <ErroCampo
-                            id="erro_novaSenha"
-                            mensagem={erros.novaSenha}
-                        />
-                    </label>
+                <Mensagem id="error_message" mensagem={mensagem} />
 
-                    <label>
-                        Confirmar nova senha
-                        <input
-                            type="password"
-                            name="confirmarNovaSenha"
-                            required
-                            autoComplete="new-password"
-                            value={campos.confirmarNovaSenha}
-                            onChange={alterar}
-                            {...atributosDeErro(erros, "confirmarNovaSenha")}
-                        />
-                        <ErroCampo
-                            id="erro_confirmarNovaSenha"
-                            mensagem={erros.confirmarNovaSenha}
-                        />
-                    </label>
+                {tokenValido && !concluido && (
+                    <p>
+                        <Link to="/esqueci-senha">
+                            Solicitar novo link
+                        </Link>
+                    </p>
+                )}
 
-                    <button type="submit" disabled={enviando}>
-                        {enviando ? "Salvando..." : "Salvar nova senha"}
-                    </button>
-                </form>
-            ) : (
-                <p>
-                    Você já pode acessar sua conta utilizando
-                    a nova senha.
-                </p>
-            )}
-
-            <Mensagem id="error_message" mensagem={mensagem} />
-
-            {tokenValido && !concluido && (
-                <p>
-                    <Link to="/esqueci-senha">
-                        Solicitar novo link
-                    </Link>
-                </p>
-            )}
-
-            <Link to="/entrar">Voltar ao login</Link>
+                <Link to="/entrar">Voltar ao login</Link>
+            </main>
         </>
     );
 }

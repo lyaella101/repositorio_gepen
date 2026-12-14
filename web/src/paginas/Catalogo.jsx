@@ -166,133 +166,133 @@ export default function Catalogo() {
   return (
     <>
       <Cabecalho />
-      <h1>Repositório de recomendações</h1>
-      <p>Materiais de língua e cultura japonesa indicados pela GEPEN</p>
+      <main>
+        <h1>Repositório de recomendações</h1>
+        <p>Materiais de língua e cultura japonesa indicados pela GEPEN</p>
 
-      <form id="filtros" role="search" onSubmit={(e) => e.preventDefault()}>
-        <div className="barra-filtros">
-          <label className="campo-busca">
-            <span className="visualmente-oculto">
-              Buscar por título, descrição, tag, categoria, tipo, nível ou idioma
-            </span>
-            <input
-              type="search"
-              id="busca"
-              placeholder="Buscar por título, tag, nível…"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-            />
-          </label>
+        <form id="filtros" role="search" onSubmit={(e) => e.preventDefault()}>
+          <div className="barra-filtros">
+            <label className="campo-busca">
+              <span className="visualmente-oculto">
+                Buscar por título, descrição, tag, categoria, tipo, nível ou idioma
+              </span>
+              <input
+                type="search"
+                id="busca"
+                placeholder="Buscar por título, tag, nível…"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+              />
+            </label>
 
-          <label className="campo-categoria">
-            <span className="visualmente-oculto">Categoria</span>
-            <select
-              name="categoriaId"
-              id="filtro_categoria"
-              value={filtros.categoriaId}
-              onChange={alterarFiltro}
+            <label className="campo-categoria">
+              <span className="visualmente-oculto">Categoria</span>
+              <select
+                name="categoriaId"
+                id="filtro_categoria"
+                value={filtros.categoriaId}
+                onChange={alterarFiltro}
+              >
+                <option value="">Todas as categorias</option>
+                <Opcoes itens={categorias} />
+              </select>
+            </label>
+
+            <button
+              type="button"
+              id="botao_filtros"
+              aria-expanded={filtrosAbertos}
+              aria-controls="mais_filtros"
+              aria-label={
+                filtrosEscondidosAtivos > 0
+                  ? `Mais filtros (${filtrosEscondidosAtivos} ativos)`
+                  : "Mais filtros"
+              }
+              onClick={() => setFiltrosAbertos((aberto) => !aberto)}
             >
-              <option value="">Todas as categorias</option>
-              <Opcoes itens={categorias} />
-            </select>
-          </label>
-
-          <button
-            type="button"
-            id="botao_filtros"
-            aria-expanded={filtrosAbertos}
-            aria-controls="mais_filtros"
-            aria-label={
-              filtrosEscondidosAtivos > 0
-                ? `Mais filtros (${filtrosEscondidosAtivos} ativos)`
-                : "Mais filtros"
-            }
-            onClick={() => setFiltrosAbertos((aberto) => !aberto)}
-          >
-            {filtrosEscondidosAtivos > 0 && (
-              <span className="contador">{filtrosEscondidosAtivos}</span>
-            )}
-          </button>
-        </div>
-
-        {filtros.categoriaId && (
-          <fieldset className="filtro-tags">
-            <legend className="visualmente-oculto">Tags</legend>
-            <ListaTags
-              id="filtro_tags"
-              {...tagsDaCategoria}
-              marcadas={filtros.tags}
-              aoMudar={(tags) => setFiltros((atual) => ({ ...atual, tags }))}
-              semCategoria={false}
-              avisoSemCategoria=""
-            />
-          </fieldset>
-        )}
-
-        {filtrosAbertos && (
-          <div id="mais_filtros">
-            <label>
-              Tipo de material
-              <select
-                name="tipoId"
-                id="filtro_tipo"
-                value={filtros.tipoId}
-                onChange={alterarFiltro}
-              >
-                <option value="">Todos</option>
-                <Opcoes itens={tipos} />
-              </select>
-            </label>
-
-            <label>
-              Nível de aprendizado
-              <select
-                name="nivelId"
-                id="filtro_nivel"
-                value={filtros.nivelId}
-                onChange={alterarFiltro}
-              >
-                <option value="">Todos</option>
-                <Opcoes itens={niveisDoFiltro(niveis)} />
-              </select>
-            </label>
-
-            <label>
-              Idioma do material
-              <select
-                name="idioma"
-                value={filtros.idioma}
-                onChange={alterarFiltro}
-              >
-                <option value="">Todos</option>
-                {IDIOMAS.map((idioma) => (
-                  <option key={idioma}>{idioma}</option>
-                ))}
-              </select>
-            </label>
-
-            <button type="button" id="limpar_filtros" onClick={limpar}>
-              Limpar filtros
+              {filtrosEscondidosAtivos > 0 && (
+                <span className="contador">{filtrosEscondidosAtivos}</span>
+              )}
             </button>
           </div>
+
+          {filtros.categoriaId && (
+            <fieldset className="filtro-tags">
+              <legend className="visualmente-oculto">Tags</legend>
+              <ListaTags
+                id="filtro_tags"
+                {...tagsDaCategoria}
+                marcadas={filtros.tags}
+                aoMudar={(tags) => setFiltros((atual) => ({ ...atual, tags }))}
+                semCategoria={false}
+                avisoSemCategoria=""
+              />
+            </fieldset>
+          )}
+
+          {filtrosAbertos && (
+            <div id="mais_filtros">
+              <label>
+                Tipo de material
+                <select
+                  name="tipoId"
+                  id="filtro_tipo"
+                  value={filtros.tipoId}
+                  onChange={alterarFiltro}
+                >
+                  <option value="">Todos</option>
+                  <Opcoes itens={tipos} />
+                </select>
+              </label>
+
+              <label>
+                Nível de aprendizado
+                <select
+                  name="nivelId"
+                  id="filtro_nivel"
+                  value={filtros.nivelId}
+                  onChange={alterarFiltro}
+                >
+                  <option value="">Todos</option>
+                  <Opcoes itens={niveisDoFiltro(niveis)} />
+                </select>
+              </label>
+
+              <label>
+                Idioma do material
+                <select
+                  name="idioma"
+                  value={filtros.idioma}
+                  onChange={alterarFiltro}
+                >
+                  <option value="">Todos</option>
+                  {IDIOMAS.map((idioma) => (
+                    <option key={idioma}>{idioma}</option>
+                  ))}
+                </select>
+              </label>
+
+              <button type="button" id="limpar_filtros" onClick={limpar}>
+                Limpar filtros
+              </button>
+            </div>
+          )}
+        </form>
+
+        {resumoFiltros && <p id="resumo_filtros">{resumoFiltros}</p>}
+
+        <p id="contagem" ref={contagemRef} tabIndex={-1}>
+          {contagem}
+        </p>
+
+        <div id="lista_cards">{lista}</div>
+
+        {cards && totalPaginas > 1 && (
+          <Paginacao atual={paginaAtual} total={totalPaginas} aoMudar={irParaPagina} />
         )}
-      </form>
 
-      {resumoFiltros && <p id="resumo_filtros">{resumoFiltros}</p>}
-
-      <p id="contagem" ref={contagemRef} tabIndex={-1}>
-        {contagem}
-      </p>
-
-      <div id="lista_cards">{lista}</div>
-
-      {cards && totalPaginas > 1 && (
-        <Paginacao atual={paginaAtual} total={totalPaginas} aoMudar={irParaPagina} />
-      )}
-
-      <Detalhes card={selecionado} aoFechar={() => setSelecionado(null)} />
-
-      <footer></footer>
+        <Detalhes card={selecionado} aoFechar={() => setSelecionado(null)} />
+      </main>
     </>
   );
 }

@@ -71,50 +71,52 @@ export default function EsqueciSenha() {
   return (
     <>
       <Cabecalho />
+      <main>
 
-      <h1>Recuperar senha</h1>
+        <h1>Recuperar senha</h1>
 
-      <p>
-        Informe o e-mail cadastrado na sua conta
-        para receber um link de recuperação de senha.
-      </p>
+        <p>
+          Informe o e-mail cadastrado na sua conta
+          para receber um link de recuperação de senha.
+        </p>
 
-      {!enviado && (
-        <form
-          id="formulario-recuperacao"
-          noValidate
-          onSubmit={solicitar}
-        >
-          <label>
-            E-mail
-            <input
-              type="email"
-              name="email"
-              required
-              maxLength={255}
-              autoComplete="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setErros((atuais) => semErro(atuais, "email"));
-              }}
-              {...atributosDeErro(erros, "email")}
-            />
-            <ErroCampo
-              id="erro_email"
-              mensagem={erros.email}
-            />
-          </label>
+        {!enviado && (
+          <form
+            id="formulario-recuperacao"
+            noValidate
+            onSubmit={solicitar}
+          >
+            <label>
+              E-mail
+              <input
+                type="email"
+                name="email"
+                required
+                maxLength={255}
+                autoComplete="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setErros((atuais) => semErro(atuais, "email"));
+                }}
+                {...atributosDeErro(erros, "email")}
+              />
+              <ErroCampo
+                id="erro_email"
+                mensagem={erros.email}
+              />
+            </label>
 
-          <button type="submit" disabled={enviando}>
-            {enviando ? "Enviando..." : "Enviar link de recuperação"}
-          </button>
-        </form>
-      )}
+            <button type="submit" disabled={enviando}>
+              {enviando ? "Enviando..." : "Enviar link de recuperação"}
+            </button>
+          </form>
+        )}
 
-      <Mensagem id="error_message" mensagem={mensagem} />
+        <Mensagem id="error_message" mensagem={mensagem} />
 
-      <Link to="/entrar">Voltar ao login</Link>
+        <Link to="/entrar">Voltar ao login</Link>
+      </main>
     </>
   );
 }

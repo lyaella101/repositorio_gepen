@@ -11,6 +11,9 @@ import { Link, navegar, useLocalizacao } from "../roteador.jsx";
 export default function Cabecalho({ area = "publica" }) {
   return (
     <header className="cabecalho">
+      <a href="#conteudo" className="pular-conteudo" onClick={pularParaConteudo}>
+        Pular para o conteúdo
+      </a>
       <Link className="cabecalho-marca" to="/">
         <span className="cabecalho-logo" aria-hidden="true"></span>
         Repositório GEPEN
@@ -19,6 +22,16 @@ export default function Cabecalho({ area = "publica" }) {
       {area === "admin" ? <CabecalhoAdmin /> : <CabecalhoPublico />}
     </header>
   );
+}
+
+// Primeiro item do teclado em todas as telas: leva o foco direto para o
+// conteúdo (<main>), sem passar por todos os links do cabeçalho.
+function pularParaConteudo(evento) {
+  evento.preventDefault();
+  const conteudo = document.querySelector("main");
+  if (!conteudo) return;
+  conteudo.setAttribute("tabindex", "-1");
+  conteudo.focus();
 }
 
 // Na área administrativa a sessão é obrigatória: sem login, vai para /entrar.
