@@ -170,6 +170,40 @@ router.patch("/admin/contas/:id/desativar", async (req, res) => {
   }
 });
 
+// Reativar: a conta volta a funcionar com a mesma senha de antes.
+router.patch("/admin/contas/:id/reativar", async (req, res) => {
+  const contaId = Number(req.params.id);
+
+  if (!idValido(contaId)) {
+    return res.status(400).json({ error: "Conta inválida" });
+  }
+
+  try {
+    const verificacao = await verificarGerenciamento(
+      contaId,
+      req.session.administradorId,
+      "Você não pode reativar a própria conta",
+    );
+
+    if (verificacao.error) {
+      return res.status(verificacao.status).json({ error: verificacao.error });
+    }
+
+    if (verificacao.conta.ativo) {
+      return res.status(400).json({ error: "Esta conta já está ativa" });
+    }
+
+    await pool.query("UPDATE administrador SET ativo = true WHERE id = $1", [
+      contaId,
+    ]);
+
+    res.json({ message: "Conta reativada." });
+  } catch (error) {
+    console.error("Erro ao reativar conta:", error);
+    res.status(500).json({ error: "Erro ao reativar conta" });
+  }
+});
+
 router.patch("/admin/contas/:id/redefinir_senha", async (req, res) => {
   const contaId = Number(req.params.id);
 

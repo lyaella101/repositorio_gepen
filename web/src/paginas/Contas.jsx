@@ -11,6 +11,13 @@ import { atributosDeErro, semErro, validarFormulario } from "../validacao.js";
 
 const NOVA_CONTA = { nome: "", email: "", papel: "bolsista" };
 
+// Textos da janela de confirmação de cada ação.
+const TEXTOS_ACAO = {
+  desativar: { titulo: "Desativar conta?", confirmar: "Desativar", processando: "Desativando..." },
+  reativar: { titulo: "Reativar conta?", confirmar: "Reativar", processando: "Reativando..." },
+  redefinir: { titulo: "Redefinir senha?", confirmar: "Redefinir senha", processando: "Redefinindo..." },
+};
+
 export default function Contas() {
   useTitulo("Gerenciar contas");
   const [contas, setContas] = useState(null);
@@ -21,7 +28,7 @@ export default function Contas() {
   const [formulario, setFormulario] = useState(NOVA_CONTA);
   const [erros, setErros] = useState({}); // erros de preenchimento do formulário de nova conta
   const [senhaCriada, setSenhaCriada] = useState(null); // { nome, senha }
-  const [acao, setAcao] = useState(null); // { tipo: "desativar" | "redefinir", conta }
+  const [acao, setAcao] = useState(null); // { tipo: "desativar" | "redefinir" | "reativar", conta }
   const [processando, setProcessando] = useState(false);
   const [busca, setBusca] = useState("");
   const [copiada, setCopiada] = useState(false);
@@ -145,6 +152,23 @@ export default function Contas() {
     }
   }
 
+  async function reativar(conta) {
+    try {
+      const { ok, status, dados } = await requisitar(
+        `/admin/contas/${conta.id}/reativar`,
+        { metodo: "PATCH" },
+      );
+      if (status === 401) return;
+      setMensagem({
+        tipo: ok ? "sucesso" : "erro",
+        texto: ok ? dados.message : dados?.error,
+      });
+      if (ok) await carregar();
+    } catch (e) {
+      erroDeConexao(e);
+    }
+  }
+
   async function redefinirSenha(conta) {
     try {
       const { ok, status, dados } = await requisitar(
@@ -170,6 +194,8 @@ export default function Contas() {
     try {
       if (acao.tipo === "desativar") {
         await desativar(acao.conta);
+      } else if (acao.tipo === "reativar") {
+        await reativar(acao.conta);
       } else {
         await redefinirSenha(acao.conta);
       }
@@ -313,6 +339,14 @@ export default function Contas() {
                       {conta.ativo ? "Ativa" : "Desativada"}
                     </td>
                     <td>
+                      {!conta.ativo && (
+                        <button
+                          type="button"
+                          onClick={() => setAcao({ tipo: "reativar", conta })}
+                        >
+                          Reativar
+                        </button>
+                      )}
                       {conta.ativo && (
                         <>
                           <button
@@ -339,15 +373,10 @@ export default function Contas() {
 
         <Confirmacao
           aberta={acao !== null}
-          titulo={
-            acao?.tipo === "desativar" ? "Desativar conta?" : "Redefinir senha?"
-          }
-          textoConfirmar={
-            acao?.tipo === "desativar" ? "Desativar" : "Redefinir senha"
-          }
-          textoProcessando={
-            acao?.tipo === "desativar" ? "Desativando..." : "Redefinindo..."
-          }
+          titulo={TEXTOS_ACAO[acao?.tipo ?? "redefinir"].titulo}
+          textoConfirmar={TEXTOS_ACAO[acao?.tipo ?? "redefinir"].confirmar}
+          textoProcessando={TEXTOS_ACAO[acao?.tipo ?? "redefinir"].processando}
+          perigo={acao?.tipo !== "reativar"}
           processando={processando}
           aoConfirmar={confirmarAcao}
           aoCancelar={() => setAcao(null)}
@@ -356,6 +385,12 @@ export default function Contas() {
             <p>
               A conta de <b>{acao.conta.nome}</b> será desativada. Essa pessoa não
               conseguirá mais entrar, e as sessões abertas dela serão encerradas.
+            </p>
+          ) : acao?.tipo === "reativar" ? (
+            <p>
+              A conta de <b>{acao.conta.nome}</b> volta a funcionar com a mesma senha
+              de antes. Confirme que essa pessoa ainda faz parte do GEPEN. Se ela não
+              lembrar a senha, use "Redefinir senha" depois.
             </p>
           ) : (
             <p>
