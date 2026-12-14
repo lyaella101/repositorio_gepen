@@ -13,7 +13,8 @@ import {
   IDIOMAS,
   jaReportou,
   nomesDasTags,
-  semAcentos,
+  cardCombinaComBusca,
+  normalizarBusca,
 } from "../util.js";
 
 // Quantos cards por página. 12 divide certinho em 1, 2, 3 ou 4 colunas.
@@ -48,11 +49,10 @@ export default function Catalogo() {
 
   const visiveis = useMemo(() => {
     if (!cards) return [];
-    const termo = semAcentos(busca.trim());
+    const termos = normalizarBusca(busca);
     return cards.filter(
       (card) =>
-        (semAcentos(card.titulo).includes(termo) ||
-          semAcentos(card.descricao).includes(termo)) &&
+        cardCombinaComBusca(card, termos) &&
         (!filtros.tipoId || card.tipo_id === Number(filtros.tipoId)) &&
         (!filtros.categoriaId ||
           card.categoria_id === Number(filtros.categoriaId)) &&
@@ -173,12 +173,12 @@ export default function Catalogo() {
         <div className="barra-filtros">
           <label className="campo-busca">
             <span className="visualmente-oculto">
-              Buscar por título ou descrição
+              Buscar por título, descrição, tag, categoria, tipo, nível ou idioma
             </span>
             <input
               type="search"
               id="busca"
-              placeholder="Buscar por título ou descrição"
+              placeholder="Buscar por título, tag, nível…"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />

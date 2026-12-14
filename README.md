@@ -13,7 +13,8 @@ Projeto desenvolvido para a disciplina Engenharia de Software.
 **Área pública (estudantes)**
 
 - Catálogo de recomendações, das mais recentes para as mais antigas
-- Busca pelo título, sem diferenciar maiúsculas e acentos
+- Busca por título, descrição, tags, categoria, tipo, nível, idioma e
+  observações, sem diferenciar maiúsculas e acentos
 - Filtros combináveis por tipo, categoria, tags, nível e idioma
 - Detalhes de cada recomendação em uma janela, com link para o material
 - Reportar problema numa recomendação (link quebrado, tipo, categoria, tags,
@@ -26,7 +27,7 @@ Projeto desenvolvido para a disciplina Engenharia de Software.
 - Acesso da equipe por um link discreto no rodapé do catálogo
 - Login, logout e alteração de senha
 - Limite de tentativas de login
-- Painel com busca pelo título e filtros por tipo, categoria, nível e idioma
+- Painel com a mesma busca do catálogo e filtros por tipo, categoria, nível e idioma
 - Cadastro, edição e exclusão de recomendações, com tags por categoria
 - Gerenciamento de contas: criação, desativação e redefinição de senha (somente professores)
 - Tela **Reportes**: problemas apontados pelos estudantes, agrupados por
@@ -270,6 +271,14 @@ O PWA só funciona em `localhost` ou em HTTPS.
 
 **Busca e filtros**
 
+- A busca procura em título, descrição, tags, categoria, tipo, nível, idioma e
+  observações (no catálogo e no painel)
+- Cada palavra digitada precisa aparecer em algum desses campos, mas não
+  precisam estar juntas: "saudações n5" acha as recomendações com a tag
+  Saudações e o nível N5
+- Maiúsculas e acentos não importam, e o singular acha o plural nos casos
+  comuns ("saudação" acha "Saudações", "frase" acha "Frases"). Casos
+  irregulares não são tratados
 - A busca e os filtros podem ser combinados; o resultado mostra as
   recomendações que atendem a todos eles
 - No filtro de tags do catálogo, aparecem as recomendações que têm **qualquer
