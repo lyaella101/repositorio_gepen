@@ -2613,3 +2613,59 @@ body:has(.convite-instalar) {
   gap: var(--espaco-4);
   margin-bottom: var(--espaco-6);
 }
+
+/* =========================================================
+   AVISO DE NOVA VERSÃO (todas as telas)
+   "Aviso com ação · Atualização" do protótipo: faixa escura embaixo.
+   ========================================================= */
+.aviso-atualizacao {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--espaco-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: min(480px, calc(100vw - 2 * var(--espaco-4)));
+  padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4);
+  color: var(--cor-texto-sobre-marca);
+  background: var(--cor-texto-principal);
+  border-radius: var(--raio-md);
+  transform: translateX(-50%);
+}
+
+.aviso-atualizacao p {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.aviso-atualizacao-icone {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: url("/img/icones/atualizar.svg") center / contain no-repeat;
+  mask: url("/img/icones/atualizar.svg") center / contain no-repeat;
+}
+
+.aviso-atualizacao button {
+  color: var(--cor-texto-sobre-marca);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.aviso-atualizacao button:hover,
+.aviso-atualizacao button:active {
+  transform: none;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+/* Com o aviso na tela, o convite para instalar sobe um pouco */
+body:has(.aviso-atualizacao) .convite-instalar {
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}

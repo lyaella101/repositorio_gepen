@@ -13,8 +13,34 @@ createRoot(document.getElementById("root")).render(
 // publicada, para não guardar arquivos antigos durante o desenvolvimento.
 if (import.meta.env?.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch((erro) => {
-      console.error("Não foi possível registrar o service worker:", erro);
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then(observarNovaVersao)
+      .catch((erro) => {
+        console.error("Não foi possível registrar o service worker:", erro);
+      });
+  });
+}
+
+// Nova versão do site: o service worker novo fica esperando e o aviso
+// "Nova versão disponível" aparece (componente AvisoAtualizacao).
+function observarNovaVersao(registro) {
+  if (!registro) return;
+  const avisar = () =>
+    window.dispatchEvent(new CustomEvent("gepen:nova-versao", { detail: registro }));
+
+  // Só existe "versão anterior" se a página já é controlada por um service worker.
+  if (registro.waiting && navigator.serviceWorker.controller) avisar();
+
+  registro.addEventListener("updatefound", () => {
+    const novo = registro.installing;
+    novo?.addEventListener("statechange", () => {
+      if (novo.state === "installed" && navigator.serviceWorker.controller) avisar();
     });
+  });
+
+  // Quem deixa o site aberto por muito tempo também fica sabendo.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") registro.update().catch(() => {});
   });
 }

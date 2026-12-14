@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import Rodape from "./componentes/Rodape.jsx";
+import AvisoAtualizacao from "./componentes/AvisoAtualizacao.jsx";
 import Catalogo from "./paginas/Catalogo.jsx";
 import Contas from "./paginas/Contas.jsx";
 import EditarRecomendacao from "./paginas/EditarRecomendacao.jsx";
@@ -50,6 +51,7 @@ export default function App() {
     <>
       <Tela />
       <Rodape />
+      <AvisoAtualizacao />
     </>
   );
 }

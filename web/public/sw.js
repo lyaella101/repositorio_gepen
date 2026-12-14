@@ -9,7 +9,7 @@
 // Só é registrado na versão publicada (npm run build + npm start).
 // Ao mudar a lista abaixo, troque a VERSAO (ex.: "gepen-react-v2").
 
-const VERSAO = "gepen-react-v2";
+const VERSAO = "gepen-react-v3";
 
 const ARQUIVOS_INICIAIS = [
   "/",
@@ -20,7 +20,12 @@ const ARQUIVOS_INICIAIS = [
 
 self.addEventListener("install", (evento) => {
   evento.waitUntil(caches.open(VERSAO).then((cache) => cache.addAll(ARQUIVOS_INICIAIS)));
-  self.skipWaiting();
+  // Uma versão nova fica esperando: só entra quando a pessoa clica em
+  // "Atualizar" (aviso no site), para não trocar nada no meio de um trabalho.
+});
+
+self.addEventListener("message", (evento) => {
+  if (evento.data === "ativar-nova-versao") self.skipWaiting();
 });
 
 self.addEventListener("activate", (evento) => {
