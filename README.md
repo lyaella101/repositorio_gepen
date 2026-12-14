@@ -17,6 +17,7 @@ Projeto desenvolvido para a disciplina Engenharia de Software.
   observações, sem diferenciar maiúsculas e acentos
 - Filtros combináveis por tipo, categoria, tags, nível e idioma
 - Detalhes de cada recomendação em uma janela, com link para o material
+- Página **Privacidade** (link no rodapé), com o que o site coleta e guarda
 - Reportar problema numa recomendação (link quebrado, tipo, categoria, tags,
   nível, idioma, título ou descrição, conteúdo inadequado ou outro), com
   sugestão do valor certo; a janela de detalhes se expande para mostrar o
@@ -24,12 +25,18 @@ Projeto desenvolvido para a disciplina Engenharia de Software.
 
 **Área administrativa (professores e bolsistas)**
 
-- Acesso da equipe por um link discreto no rodapé do catálogo
+- Acesso da equipe pelo botão **Entrar** do cabeçalho
 - Login, logout e alteração de senha
 - Limite de tentativas de login
 - Painel com a mesma busca do catálogo e filtros por tipo, categoria, nível e idioma
 - Cadastro, edição e exclusão de recomendações, com tags por categoria
-- Gerenciamento de contas: criação, desativação e redefinição de senha (somente professores)
+- Gerenciamento de contas (somente professores): criação com senha provisória
+  enviada por e-mail, edição de nome e e-mail, desativação, reativação e
+  redefinição de senha
+- Recuperação de senha por e-mail ("Esqueci minha senha"), com link de uso
+  único válido por 30 minutos
+- Ao sair de um formulário de recomendação com alterações não salvas, o site
+  pergunta antes de descartar
 - Tela **Reportes**: problemas apontados pelos estudantes, agrupados por
   recomendação, com contagem por aspecto, sugestões mais votadas, comentários e
   teste automático do link; ações de marcar em análise, resolver e descartar
@@ -124,8 +131,7 @@ Em desenvolvimento, o Express carrega o Vite junto: ao salvar um arquivo de
 `web/`, a página se atualiza sozinha.
 
 - Catálogo: http://localhost:3000
-- Login: link **Acesso da equipe**, no rodapé do catálogo
-  (ou direto em http://localhost:3000/entrar)
+- Login: botão **Entrar**, no cabeçalho (ou direto em http://localhost:3000/entrar)
 - Conta de teste: `professor.teste@ufc.br` / `SenhaTeste2026`
 
 Para criar outras contas de teste pelo terminal:
@@ -227,6 +233,25 @@ na aba **Network**, simula a falta de internet.
 
 Ao mudar a lista de arquivos guardados no `sw.js`, troque a constante `VERSAO`.
 O PWA só funciona em `localhost` ou em HTTPS.
+
+Comportamentos do aplicativo:
+
+- **Convite para instalar** (`ConviteInstalar.jsx`): no catálogo, botão
+  "Instalar" no Android e no computador, e passo a passo no iPhone
+- **Nova versão** (`AvisoAtualizacao.jsx`): o service worker novo fica
+  esperando e aparece "Nova versão disponível." com o botão "Atualizar"; nada
+  recarrega sozinho
+- **Sem internet** (`AvisoOffline.jsx`): faixa "Você está sem internet." abaixo
+  do cabeçalho; os botões de salvar ficam desativados até a conexão voltar
+- **Cópia do catálogo**: as respostas guardadas no cache levam a data em que
+  foram salvas (cabeçalho `X-Gepen-Salvo-Em`). Quando o catálogo vem da cópia,
+  aparece um aviso com essa data; com mais de 7 dias, o aviso pede para
+  conectar. A cópia não é apagada por idade, e o catálogo se atualiza sozinho
+  quando a internet volta
+- **Endereço do catálogo**: busca, filtros e página ficam no endereço
+  (ex.: `/?nivel=3&busca=kanji&pagina=2`)
+- **Fontes**: Dela Gothic One e Zen Maru Gothic vêm dos pacotes `@fontsource`
+  e são servidas pelo próprio site, sem Google Fonts
 
 ## Regras de negócio e segurança
 
@@ -435,10 +460,49 @@ Detalhes:
   sempre em UTC) e faça um novo deploy. No plano gratuito, o mínimo é uma vez
   por dia
 
+## Backup e recuperação dos dados
+
+O banco de produção fica no Neon (plano gratuito), que faz o backup sozinho.
+Não há script nem rotina para rodar.
+
+**Backup automático (histórico de 6 horas)**
+
+O Neon guarda um histórico contínuo de todas as mudanças no banco. No plano
+gratuito, esse histórico cobre as **últimas 6 horas** (até 1 GB de mudanças).
+
+**Como restaurar um momento anterior**
+
+1. Entrar no [console do Neon](https://console.neon.tech) e abrir o projeto
+2. No menu lateral, abrir **Backup & Restore**
+3. Escolher o branch principal (`main` / `production`) e o horário desejado,
+   dentro das últimas 6 horas
+4. Antes de confirmar, usar a consulta do próprio Neon (Time Travel) para
+   conferir como os dados estavam naquele horário, sem alterar nada
+5. Confirmar a restauração: o banco volta ao estado escolhido em segundos, e o
+   Neon guarda um branch de backup com o estado de antes da restauração
+
+**Cópia manual (snapshot) antes de mudanças grandes**
+
+O plano gratuito permite **1 snapshot manual**, que não expira. Antes de rodar
+um script SQL novo no banco de produção (como os da pasta `db/`), quem cuida
+do banco deve:
+
+1. Abrir **Backup & Restore** > **Snapshots** e criar um snapshot
+2. Rodar o script
+3. Se algo der errado, restaurar a partir do snapshot
+
+Como só cabe 1 snapshot, o novo substitui o anterior (apague o antigo antes,
+se o Neon pedir).
+
+**Limites**
+
+- Um erro percebido depois de 6 horas só pode ser desfeito pelo snapshot, se
+  houver um
+- Para guardar mais tempo de histórico, é preciso um plano pago do Neon
+  (até 7 dias no plano Launch)
+
 ## Melhorias futuras
 
-- Convite e recuperação de senha por e-mail
 - Filtro por data (ano, mês e semana)
-- Reativação de contas desativadas
 - Criação automática da conta do professor na primeira inicialização do servidor
 - Servir as páginas administrativas somente com login, pelo servidor
