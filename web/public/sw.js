@@ -41,11 +41,30 @@ function semCache(url) {
   return url.pathname.startsWith("/admin/") || url.pathname === "/login" || url.pathname === "/logout" || url.pathname === "/sessao";
 }
 
+// Os dados (JSON, como /cards) são guardados com a data em que foram salvos,
+// no cabeçalho X-Gepen-Salvo-Em. A resposta que vem da rede não tem esse
+// cabeçalho; a que vem do cache tem, e o catálogo avisa que é uma cópia.
+// A cópia nunca é apagada por idade: só deixa de ser considerada atual.
+async function guardar(cache, chave, resposta) {
+  const tipo = resposta.headers.get("content-type") ?? "";
+  if (!tipo.includes("application/json")) {
+    await cache.put(chave, resposta);
+    return;
+  }
+  const cabecalhos = new Headers(resposta.headers);
+  cabecalhos.set("X-Gepen-Salvo-Em", new Date().toISOString());
+  const corpo = await resposta.blob();
+  await cache.put(
+    chave,
+    new Response(corpo, { status: resposta.status, statusText: resposta.statusText, headers: cabecalhos }),
+  );
+}
+
 async function redePrimeiro(pedido, chave = pedido) {
   const cache = await caches.open(VERSAO);
   try {
     const resposta = await fetch(pedido);
-    if (resposta.ok || resposta.type === "opaque") cache.put(chave, resposta.clone());
+    if (resposta.ok || resposta.type === "opaque") await guardar(cache, chave, resposta.clone());
     return resposta;
   } catch (erro) {
     const salva = await cache.match(chave);

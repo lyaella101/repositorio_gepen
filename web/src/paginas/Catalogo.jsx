@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buscarLista } from "../api.js";
 import Cabecalho from "../componentes/Cabecalho.jsx";
 import ConviteInstalar from "../componentes/ConviteInstalar.jsx";
 import FormularioReporte from "../componentes/FormularioReporte.jsx";
@@ -34,6 +33,8 @@ export default function Catalogo() {
   const { tipos, categorias, niveis } = useOpcoes();
   const [cards, setCards] = useState(null); // null = carregando
   const [erro, setErro] = useState(false);
+  // Data da cópia salva no aparelho, quando o catálogo veio dela (sem internet).
+  const [copiaSalvaEm, setCopiaSalvaEm] = useState(null);
   const [busca, setBusca] = useState("");
   const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
   const [selecionado, setSelecionado] = useState(null);
@@ -43,10 +44,26 @@ export default function Catalogo() {
   const tagsDaCategoria = useTagsDaCategoria(filtros.categoriaId);
 
   useEffect(() => {
-    buscarLista("/cards")
-      .then(setCards)
-      .catch(() => setErro(true));
+    async function carregar() {
+      try {
+        const resposta = await fetch("/cards");
+        const dados = await resposta.json();
+        if (!resposta.ok || !Array.isArray(dados)) throw new Error("Resposta inesperada");
+        setCards(dados);
+        setErro(false);
+        const salvoEm = resposta.headers.get("X-Gepen-Salvo-Em");
+        setCopiaSalvaEm(salvoEm ? new Date(salvoEm) : null);
+      } catch {
+        setErro(true);
+      }
+    }
+    carregar();
+    // A internet voltou: busca a versão atual e o aviso de cópia some.
+    window.addEventListener("online", carregar);
+    return () => window.removeEventListener("online", carregar);
   }, []);
+
+  const copiaAntiga = copiaSalvaEm && Date.now() - copiaSalvaEm.getTime() > 7 * 24 * 60 * 60 * 1000;
 
   const visiveis = useMemo(() => {
     if (!cards) return [];
@@ -281,6 +298,14 @@ export default function Catalogo() {
         </form>
 
         {resumoFiltros && <p id="resumo_filtros">{resumoFiltros}</p>}
+
+        {copiaSalvaEm && (
+          <p className="aviso aviso-copia" role="status">
+            Você está vendo a cópia do catálogo salva em {formatarData(copiaSalvaEm)}. Ela pode
+            estar desatualizada.
+            {copiaAntiga && " Conecte-se à internet para ver as recomendações mais recentes."}
+          </p>
+        )}
 
         <p id="contagem" ref={contagemRef} tabIndex={-1}>
           {contagem}
