@@ -2783,3 +2783,32 @@ body:has(.aviso-atualizacao) .convite-instalar {
     animation: none;
   }
 }
+
+/* =========================================================
+   PRIVACIDADE (/privacidade)
+   ========================================================= */
+body:has(.pagina-texto) {
+  max-width: 768px;
+}
+
+.pagina-texto {
+  text-align: left;
+}
+
+.pagina-texto h2 {
+  margin: var(--espaco-6) 0 var(--espaco-2);
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.pagina-texto p {
+  margin: 0 0 var(--espaco-3);
+  line-height: 26px;
+}
+
+.reporte-privacidade {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--cor-texto-secundario);
+}

@@ -343,6 +343,15 @@ export default function FormularioReporte({ card, aoCancelar, aoEnviar }) {
             </p>
           )}
 
+          <p className="reporte-privacidade">
+            Não pedimos seu nome nem e-mail. Saiba mais em{" "}
+            <a href="/privacidade" target="_blank" rel="noopener">
+              Privacidade
+              <span className="visualmente-oculto"> (abre em nova aba)</span>
+            </a>
+            .
+          </p>
+
           <div className="reporte-acoes">
             <button type="button" onClick={aoCancelar}>
               Cancelar

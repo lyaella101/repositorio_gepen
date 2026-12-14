@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import Rodape from "./componentes/Rodape.jsx";
 import AvisoAtualizacao from "./componentes/AvisoAtualizacao.jsx";
 import Catalogo from "./paginas/Catalogo.jsx";
+import Privacidade from "./paginas/Privacidade.jsx";
 import Contas from "./paginas/Contas.jsx";
 import EditarRecomendacao from "./paginas/EditarRecomendacao.jsx";
 import Login from "./paginas/Login.jsx";
@@ -26,6 +27,7 @@ const ROTAS = [
   { caminho: "/senha", tela: Senha },
   { caminho: "/esqueci-senha", tela: EsqueciSenha },
   { caminho: "/redefinir-senha", tela: RedefinirSenha },
+  { caminho: "/privacidade", tela: Privacidade },
 ];
 
 // Endereços da versão antiga (HTML puro), para links salvos continuarem funcionando.
