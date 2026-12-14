@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Cabecalho from "../componentes/Cabecalho.jsx";
 import ConviteInstalar from "../componentes/ConviteInstalar.jsx";
+import { EsqueletosCatalogo } from "../componentes/Esqueletos.jsx";
 import FormularioReporte from "../componentes/FormularioReporte.jsx";
 import ListaTags from "../componentes/ListaTags.jsx";
 import Opcoes from "../componentes/Opcoes.jsx";
@@ -126,7 +127,7 @@ export default function Catalogo() {
 
   let lista;
   if (erro) lista = "Não foi possível carregar o catálogo. Tente novamente.";
-  else if (!cards) lista = "Carregando...";
+  else if (!cards) lista = <EsqueletosCatalogo />;
   else if (cards.length === 0) lista = "Nenhuma recomendação cadastrada ainda.";
   else if (visiveis.length === 0)
     lista = (

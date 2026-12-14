@@ -2714,3 +2714,72 @@ body:has(.aviso-atualizacao) .convite-instalar {
 .aviso-copia::before {
   content: none;
 }
+
+/* =========================================================
+   ESQUELETOS DE CARREGAMENTO (catálogo e painel)
+   ========================================================= */
+.esqueletos {
+  display: contents;
+}
+
+.esqueleto-barra {
+  display: block;
+  height: 14px;
+  max-width: 100%;
+  border-radius: 6px;
+  background: #e7d6c2; /* cor "pele" da marca, como no protótipo */
+  animation: esqueleto-pulsar 1.4s ease-in-out infinite;
+}
+
+.esqueleto-titulo {
+  height: 18px;
+}
+
+.esqueleto-etiqueta {
+  height: 24px;
+  border-radius: var(--raio-total);
+}
+
+.esqueleto-botao {
+  height: 40px;
+  border-radius: var(--raio-md);
+}
+
+.esqueleto-linha {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.esqueleto-rodape {
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+#lista_cards .card-esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  min-height: 230px;
+  padding: var(--espaco-4);
+  background: var(--cor-fundo-superficie);
+  border: 2px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-4);
+}
+
+.linha-esqueleto-aviso td {
+  padding: 0;
+  border: 0;
+}
+
+@keyframes esqueleto-pulsar {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto-barra {
+    animation: none;
+  }
+}
